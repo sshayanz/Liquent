@@ -35,7 +35,7 @@ Fixed since 0.2.0:
 - The segmented control's lens bends its track and the page as the tab bar's does.
 - A label the lifted lens passes over is no longer seen twice.
 - The switch is mirrored right to left, as iOS's is.
-- The docs site is live at liquent.billx.ir, in English, Persian, Russian and German.
+- The docs site is live at liquent.cc.cd, in English, Persian, Russian and German.
 
 Still open:
 
@@ -80,7 +80,7 @@ Still open:
 
 - [ ] A comparison page: the same scene in Liquent and in each library above, with frame time and bundle size.
 - [ ] Every component page with a light and a dark demo, an RTL demo, and its measured iOS numbers.
-- [x] Deploy to liquent.billx.ir.
+- [x] Deploy to liquent.cc.cd.
 
 ## Performance budget
 

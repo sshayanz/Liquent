@@ -1,9 +1,9 @@
 name: Deploy site
 
-# Builds the docs site and deploys it to Cloudflare, at liquent.billx.ir,
+# Builds the docs site and deploys it to Cloudflare, at liquent.cc.cd,
 # whenever the site or the library changes on main. It needs the repository
 # secret CLOUDFLARE_API_TOKEN (a token from the "Edit Cloudflare Workers"
-# template, for the account and the billx.ir zone); until it's set, the
+# template, for the account and the liquent.cc.cd zone); until it's set, the
 # site is built but not deployed.
 on:
   push:

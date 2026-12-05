@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://liquent.billx.ir"><b>Docs and live demos</b></a>
+  <a href="https://liquent.cc.cd"><b>Docs and live demos</b></a>
   &nbsp;·&nbsp;
   <a href="https://www.npmjs.com/package/liquent">npm</a>
   &nbsp;·&nbsp;

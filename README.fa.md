@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="https://liquent.billx.ir"><b>مستندات و نمونه‌های زنده</b></a>
+  <a href="https://liquent.cc.cd"><b>مستندات و نمونه‌های زنده</b></a>
   &nbsp;·&nbsp;
   <a href="https://www.npmjs.com/package/liquent">npm</a>
   &nbsp;·&nbsp;
