@@ -1,0 +1,14 @@
+{
+  // The docs site, on Cloudflare Workers as static assets, at liquent.billx.ir.
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "liquent",
+  "account_id": "598c689c8bba4e16ea33616504c9790d",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // Every page is the one app: a path with no file of its own gets index.html.
+    "not_found_handling": "single-page-application"
+  },
+  "routes": [{ "pattern": "liquent.billx.ir", "custom_domain": true }],
+  "workers_dev": true
+}
