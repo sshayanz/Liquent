@@ -1,12 +1,101 @@
-# Liquent
+<p align="center">
+  <img src=".github/assets/hero-en.jpg" alt="Liquent: Liquid Glass for React" width="100%" />
+</p>
 
-Liquid Glass components for React: glass that bends, frosts and lights what's behind it, in Chrome and Safari. Built for right-to-left and Persian pages as well as English ones.
+<h1 align="center">Liquent</h1>
 
-**Docs and live examples:** [liquent.billx.ir](https://liquent.billx.ir)
+<p align="center">
+  <b>Liquid Glass for React.</b><br />
+  Glass that bends, frosts and catches the light, in every direction you write.
+</p>
 
-[فارسی](#فارسی)
+<p align="center">
+  <a href="https://liquent.billx.ir"><b>Docs and live demos</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://www.npmjs.com/package/liquent">npm</a>
+  &nbsp;·&nbsp;
+  <a href="README.fa.md">فارسی</a>
+</p>
 
-## Install
+<p align="center">
+  <a href="https://github.com/sshayanz/Liquent/actions/workflows/ci.yml"><img src="https://github.com/sshayanz/Liquent/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://www.npmjs.com/package/liquent"><img src="https://img.shields.io/npm/v/liquent?color=0a84ff&label=npm" alt="npm version" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-34c759" alt="MIT license" /></a>
+</p>
+
+<br />
+
+## Glass that feels real.
+
+Liquent's glass refracts whatever sits behind it: it bends it at the rim, frosts it in the middle, and catches the light along its edge. Hold a control and its selection lifts into a lens. Let go and it settles like liquid.
+
+It looks right in Chrome and in Safari, and on photos, video and live page content.
+
+## Built for every direction.
+
+Right to left is part of the design, not an afterthought. Tab bars, segmented controls, sliders, menus and sidebars lay out, move and respond to the keyboard correctly under `dir="rtl"`. Persian and Arabic text stays joined, even inside the glass.
+
+<p align="center">
+  <img src=".github/assets/rtl-en.jpg" alt="Right-to-left controls before and after" width="100%" />
+</p>
+
+## Every control you need.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src=".github/assets/components/tabbar-en.jpg" alt="Tab Bar" width="100%" /><br />
+      <b>Tab Bar</b><br /><code>TabBar</code>
+    </td>
+    <td align="center" width="50%">
+      <img src=".github/assets/components/segmented-en.jpg" alt="Segmented Control" width="100%" /><br />
+      <b>Segmented Control</b><br /><code>SegmentedControl</code>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src=".github/assets/components/switches-en.jpg" alt="Switch and Stepper" width="100%" /><br />
+      <b>Switch and Stepper</b><br /><code>Switch · Stepper</code>
+    </td>
+    <td align="center" width="50%">
+      <img src=".github/assets/components/slider-en.jpg" alt="Slider" width="100%" /><br />
+      <b>Slider</b><br /><code>Slider</code>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src=".github/assets/components/toolbar-en.jpg" alt="Toolbar and Search" width="100%" /><br />
+      <b>Toolbar and Search</b><br /><code>Toolbar · SearchField</code>
+    </td>
+    <td align="center" width="50%">
+      <img src=".github/assets/components/menu-en.jpg" alt="Menu" width="100%" /><br />
+      <b>Menu</b><br /><code>Menu</code>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src=".github/assets/components/sheet-en.jpg" alt="Sheet" width="100%" /><br />
+      <b>Sheet</b><br /><code>Sheet</code>
+    </td>
+    <td align="center" width="50%">
+      <img src=".github/assets/components/dialog-en.jpg" alt="Alert" width="100%" /><br />
+      <b>Alert</b><br /><code>Dialog</code>
+    </td>
+  </tr>
+</table>
+
+<br />
+
+| Category | Components |
+| :-- | :-- |
+| **Surfaces** | `Glass` · `Sheet` · `Dialog` · `Modal` · `ScrollArea` |
+| **Navigation** | `TabBar` · `Toolbar` · `Sidebar` · `SegmentedControl` |
+| **Actions** | `Button` · `Menu` · `ContextMenu` |
+| **Input** | `Input` · `SearchField` · `Combobox` · `Select` |
+| **Choice** | `Switch` · `Checkbox` · `RadioGroup` · `Slider` · `Stepper` |
+| **Status** | `Progress` · `Spinner` |
+
+## Get started.
 
 ```bash
 npm install liquent
@@ -17,36 +106,39 @@ import { Button, Switch } from "liquent";
 
 export function Settings() {
   return (
-    <div>
+    <>
       <Switch aria-label="Wi-Fi" defaultChecked />
       <Button variant="filled">Continue</Button>
-    </div>
+    </>
   );
 }
 ```
 
-Styles come with the components. With server rendering, also import `liquent/styles.css` in your root layout.
+That's it. Styles ship with the components. With server rendering, also add `import "liquent/styles.css"` to your root layout.
 
-## Right to left and Persian
-
-Set the page's direction and wrap the app once:
+### In Persian, or any right-to-left language
 
 ```tsx
 import { LiquentProvider } from "liquent";
 
 // <html lang="fa" dir="rtl">
-<LiquentProvider locale="fa">
-  <App />
-</LiquentProvider>;
+export default function Root({ children }) {
+  return <LiquentProvider locale="fa">{children}</LiquentProvider>;
+}
 ```
 
-Every component lays out, moves and responds to keys correctly under `dir="rtl"`. The provider sets the words the components carry on their own, such as the name of a field's clear button, a search field's placeholder, or an empty list's text. Text you pass in props always wins.
+The provider sets the words components carry on their own: the clear button's name, the search placeholder, the empty-list message. Anything you pass as a prop still wins.
 
-## Components
+## Thoughtful details.
 
-Glass · Button · Switch · Slider · Stepper · SegmentedControl · TabBar · Toolbar · Menu · ContextMenu · Sheet · Dialog · Modal · Sidebar · ScrollArea · Input · SearchField · Combobox · Select · Checkbox · RadioGroup · Progress · Spinner
+- **Forms, natively.** `Switch` and `SegmentedControl` take a `name` and submit with a plain `<form>`.
+- **Search that understands Persian.** `Combobox` matches «ي» and «ی», «ك» and «ک», half-spaces, and Persian, Arabic or Latin digits. `foldText` is exported for your server.
+- **True colour.** Resting glass adds no colour fringe, and on wide-gamut screens Display P3 photos stay vivid behind it.
+- **Edge aware.** Menus near the side of the window open the other way.
+- **Accessible.** Real form controls and native `<dialog>`, keyboard support throughout, and respect for Reduce Motion, Reduce Transparency and Increase Contrast.
+- **Themeable.** Light and dark out of the box, tuned with `--lq-*` custom properties.
 
-## Develop
+## Develop.
 
 ```bash
 npm install
@@ -54,32 +146,8 @@ npm test
 cd site && npm install && npm run dev   # http://localhost:5199
 ```
 
-## License
+## License.
 
-[MIT](LICENSE). See [NOTICE](NOTICE) for third-party notices.
+[MIT](LICENSE) © sshayanz. Third-party notices are in [NOTICE](NOTICE).
 
----
-
-## فارسی
-
-Liquent کتابخانه‌ای از کامپوننت‌های React با افکت Liquid Glass (شیشه‌ی مایع) است. شیشه‌اش پشت خودش را می‌شکند، مات می‌کند و روشن می‌کند. در Chrome و Safari کار می‌کند و از اول برای صفحه‌های راست‌به‌چپ و فارسی ساخته شده است.
-
-**مستندات و نمونه‌های زنده:** [liquent.billx.ir](https://liquent.billx.ir)
-
-### نصب
-
-```bash
-npm install liquent
-```
-
-### راست‌به‌چپ و فارسی
-
-جهت صفحه را راست‌به‌چپ کن (`<html lang="fa" dir="rtl">`) و برنامه را یک بار داخل `LiquentProvider` بگذار:
-
-```tsx
-<LiquentProvider locale="fa">
-  <App />
-</LiquentProvider>
-```
-
-همه‌ی کامپوننت‌ها در راست‌به‌چپ درست چیده می‌شوند، درست حرکت می‌کنند و کلیدهای جهت را درست جواب می‌دهند. متن‌های داخلی هم فارسی می‌شوند، مثل نام دکمه‌ی پاک کردن، متن پیش‌فرض جستجو و پیام «نتیجه‌ای پیدا نشد». جستجو در Combobox (فیلد انتخاب با تایپ) «ي» و «ی»، «ك» و «ک»، نیم‌فاصله و اعداد فارسی و انگلیسی را یکی می‌گیرد.
+<sub>Liquid Glass is a design language by Apple Inc. Liquent is an independent open-source project, not affiliated with or endorsed by Apple.</sub>

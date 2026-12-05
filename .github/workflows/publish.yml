@@ -1,0 +1,40 @@
+name: Publish to npm
+
+# Publishes the version in package.json once it lands on main (or a tag like
+# v0.1.0 is pushed), unless that version is already on npm.
+# Needs the repository secret NPM_TOKEN (an npm access token that can publish).
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: Is this version new?
+        id: check
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if npm view "liquent@$version" version >/dev/null 2>&1; then
+            echo "liquent@$version is already on npm"
+            echo "new=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.check.outputs.new == 'true'
+        run: npm install
+      - if: steps.check.outputs.new == 'true'
+        run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

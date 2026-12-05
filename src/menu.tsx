@@ -132,8 +132,9 @@ export const Menu: ForwardRefExoticComponent<MenuProps & RefAttributes<HTMLDivEl
     let trailing = (card.dataset.align !== "start") !== (getComputedStyle(card).direction === "rtl");
     // Too near the window's edge to open that way, it opens the other way, as
     // iOS's does; too wide for either, it's nudged back inside the window.
-    if (!ahead) {
-      const at = trigger.getBoundingClientRect();
+    const at = trigger.getBoundingClientRect();
+    // Only once laid out: a trigger with no box has no edge to be near.
+    if (!ahead && at.width && to.width) {
       const room = document.documentElement.clientWidth || innerWidth;
       const fitsLeft = at.right - to.width >= MARGIN;
       const fitsRight = at.left + to.width <= room - MARGIN;

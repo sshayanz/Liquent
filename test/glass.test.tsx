@@ -129,10 +129,10 @@ test("bends each glass by its own size, reaching in twice the width of its bezel
   const filter = filterOf(marked())!;
   const scale = (lens: number) =>
     Number(filter.querySelector(`feDisplacementMap[in2="across-pull-${lens}"]`)!.getAttribute("scale"));
-  // Red bends a little further than blue.
-  // The bezel is three tenths of the shorter side.
-  expect(scale(0)).toBeCloseTo(2 * 30 * 1.12);
-  expect(scale(1)).toBeCloseTo(2 * 12 * 1.12);
+  // The bezel is three tenths of the shorter side. Resting glass splits no
+  // colour, so red reaches no further than blue.
+  expect(scale(0)).toBeCloseTo(2 * 30);
+  expect(scale(1)).toBeCloseTo(2 * 12);
   const image = filter.querySelector('feImage[result="across-1"]')!;
   expect([image.getAttribute("x"), image.getAttribute("y"), image.getAttribute("width")]).toEqual(["250", "200", "80"]);
 });
@@ -578,7 +578,7 @@ test("with nothing marked, Chromium bends the live backdrop with the same lens",
   const id = /^url\("#([^"]+)"\) var\(--lq-finish, saturate\(1\.5\)\)$/.exec(glass.style.getPropertyValue("--lq-filter"))?.[1];
   const filter = document.getElementById(id!)!;
   expect(filter.querySelectorAll("feDisplacementMap")).toHaveLength(6);
-  expect(filter.querySelector("feDisplacementMap")!.getAttribute("scale")).toBe(String(2 * 30 * 1.12));
+  expect(filter.querySelector("feDisplacementMap")!.getAttribute("scale")).toBe(String(2 * 30));
   expect(glass.style.getPropertyValue("--lq-rim")).toMatch(/^url\("data:image\/png/);
 });
 

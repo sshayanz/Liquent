@@ -144,7 +144,7 @@ test("content that changes every frame is painted only under the glass, with a m
     </div>,
   );
   // It's drawn as it's made a lens, not a frame later. A 30px bezel pulls from 30px in, and red a little further.
-  expect(uploads().map(([across]) => across)).toEqual([200 + 2 * Math.ceil(30 * 1.12 + 1)]);
+  expect(uploads().map(([across]) => across)).toEqual([200 + 2 * Math.ceil(30 + 1)]);
   // A canvas is taken to have changed each frame.
   nextFrame();
   expect(uploads()).toHaveLength(2);
