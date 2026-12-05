@@ -16,10 +16,13 @@
   --lq-lens: rgb(0 0 0 / 0.03);
   --lq-lens-outline: rgb(0 0 0 / 0.16);
   --lq-lens-drop: rgb(0 0 0 / 0.11);
-  --lq-segment-track: rgb(118 118 128 / 0.12);
-  --lq-segment-thumb: rgb(255 255 255);
+  --lq-segment-track: transparent;
+  --lq-segment-thumb: rgb(0 0 0 / 0.1);
   --lq-segment-label: rgb(0 0 0);
-  --lq-segment-lens: rgb(0 0 0 / 0.03);
+  --lq-segment-lens: rgb(255 255 255 / 0.55);
+  --lq-segment-held: rgb(255 255 255 / 0.85);
+  --lq-tab-glass: var(--lq-field-glass);
+  --lq-tab-glass-held: var(--lq-field-glass);
   --lq-surface: rgb(250 250 252 / 0.86);
   --lq-surface-edge: rgb(0 0 0 / 0.08);
   --lq-shadow: rgb(25 25 35 / 0.12);
@@ -94,7 +97,9 @@
   --lq-drop: transparent;
   --lq-selection: rgb(255 255 255 / 0.145);
   --lq-tab-selection: transparent;
-  --lq-tab-well: rgb(0 0 0 / 0.25);
+  --lq-tab-well: rgb(0 0 0 / 0.6);
+  --lq-tab-glass: rgb(110 110 110 / 0.26);
+  --lq-tab-glass-held: rgb(110 110 110 / 0.37);
   --lq-tab-vivid: #fff 18%;
   --lq-tab-lit: #fff 12%;
   --lq-lens: rgb(255 255 255 / 0.055);
@@ -104,6 +109,7 @@
   --lq-segment-thumb: rgb(235 235 245 / 0.3);
   --lq-segment-label: rgb(255 255 255);
   --lq-segment-lens: transparent;
+  --lq-segment-held: rgb(110 110 110 / 0.45);
   --lq-surface: rgb(28 28 31 / 0.86);
   --lq-surface-edge: rgb(255 255 255 / 0.13);
   --lq-shadow: rgb(0 0 0 / 0.38);
@@ -150,7 +156,9 @@
     --lq-drop: transparent;
     --lq-selection: rgb(255 255 255 / 0.145);
     --lq-tab-selection: transparent;
-    --lq-tab-well: rgb(0 0 0 / 0.25);
+    --lq-tab-well: rgb(0 0 0 / 0.6);
+    --lq-tab-glass: rgb(110 110 110 / 0.26);
+    --lq-tab-glass-held: rgb(110 110 110 / 0.37);
     --lq-tab-vivid: #fff 18%;
     --lq-tab-lit: #fff 12%;
     --lq-lens: rgb(255 255 255 / 0.055);
@@ -160,6 +168,7 @@
     --lq-segment-thumb: rgb(235 235 245 / 0.3);
     --lq-segment-label: rgb(255 255 255);
     --lq-segment-lens: transparent;
+    --lq-segment-held: rgb(110 110 110 / 0.45);
     --lq-surface: rgb(28 28 31 / 0.86);
     --lq-surface-edge: rgb(255 255 255 / 0.13);
     --lq-shadow: rgb(0 0 0 / 0.38);
@@ -575,6 +584,19 @@
   --lq-rim-lit: along;
 }
 
+/* A tab bar's glass on a dark page is iOS 27's: darker than a field's at
+   rest (29 over black) and lighter while it's held (45), measured in Music,
+   iOS 27.2. Its selection at rest is a well darker still (12). */
+.lq-tab-bar > .lq-tab-bar-glass {
+  --lq-glass: var(--lq-tab-glass, var(--lq-field-glass));
+  transition: background-color 160ms ease;
+}
+
+.lq-tab-bar[data-lifted] > .lq-tab-bar-glass {
+  --lq-glass: var(--lq-tab-glass-held, var(--lq-tab-glass, var(--lq-field-glass)));
+  transition-duration: 120ms;
+}
+
 :is(.lq-tab-bar, .lq-segmented) > .lq-tab-bar-glass.lq-glass[data-rim] {
   box-shadow:
     inset 0 4px 10px var(--lq-field-inner),
@@ -909,7 +931,7 @@
   --lq-rim-lit: along;
 }
 
-.lq-tab-bar .lq-tab-lens.lq-glass {
+:is(.lq-tab-bar, .lq-segmented) .lq-tab-lens.lq-glass {
   box-shadow:
     0 0 0 calc(0.66px / var(--lq-lift-y, 1))
       color-mix(in srgb, var(--lq-lens-outline) calc(var(--lq-lift, 0) * 100%), transparent),
@@ -981,9 +1003,11 @@
    capsule, segments of 13px labels, and under the selected one a thumb inset
    2px on every side. Held, the thumb fades and the lens lifts in its place,
    24px wider and 16px taller. Its track is the tab bar's glass. On a light
-   page it's tinted with iOS's track fill (--lq-segment-track), or the white
-   thumb would vanish against a white page; on a dark one it's the glass
-   alone, exactly as the tab bar's. */
+   page it's iOS 27.2's (measured in Music's search and in Photos): clear
+   glass, the selected segment a grey pill (--lq-segment-thumb) and, while
+   it's held, the track whitened (--lq-segment-held) under a clear lens with
+   a hairline and a shadow. On a dark one it's the glass alone, exactly as
+   the tab bar's, with a lighter thumb. --lq-segment-track tints the track. */
 .lq-segmented {
   --lq-tab-width: 84px;
   --lq-tab-height: var(--lq-control-size, 32px);
@@ -1045,6 +1069,15 @@
 .lq-segmented[data-lifted] .lq-tab-lens.lq-glass {
   background-color: var(--lq-segment-lens);
   transition-duration: 100ms;
+}
+
+.lq-segmented > .lq-tab-bar-glass {
+  transition: background-color 160ms ease;
+}
+
+.lq-segmented[data-lifted] > .lq-tab-bar-glass {
+  --lq-glass: var(--lq-segment-held, var(--lq-field-glass));
+  transition-duration: 120ms;
 }
 
 /* Input */

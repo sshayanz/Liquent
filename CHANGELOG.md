@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Segmented control, iOS 27
+
+- On a light page it looks as iOS 27.2's does in Music and Photos: clear glass, the selected segment a grey pill (`--lq-segment-thumb`), and while held a whitened track (`--lq-segment-held`) under a clear lens with a hairline and a shadow. Set `--lq-segment-track` and `--lq-segment-thumb` for the classic grey track and white thumb.
+- Its lens bends the labels as iOS 27's does: no larger, but what crosses the rim is drawn out along it into a soft dark smear, split into colours. `--lq-segment-bend` and `--lq-segment-dispersion` tune it.
+
+### Tab bar
+
+- On a dark page the bar is darker at rest and lighter while held, and the selected tab's well is darker, as in iOS 27.2's Music: 29, 47 and 12 over black.
+- With Reduce Motion the bar no longer grows while held.
+
 ## 0.2.0 (2026-12-05)
 
 ### Tab bar and segmented control, closer to iOS 27.2

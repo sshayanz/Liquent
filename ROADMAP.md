@@ -26,7 +26,18 @@ What Liquent already has and these don't:
 - right-to-left support and Persian search;
 - form support and Display P3.
 
-## Next (0.2)
+## Known weaknesses (audit of 0.2.0)
+
+Fixed since 0.2.0: Reduce Motion growth, the dark tab bar's rest and held colours, and the segmented control's iOS 27 look and lens.
+
+1. **Safari and Firefox:** the bend behind the tab bar lens (bands, curve, end of the bar) is drawn only in Chromium. Elsewhere the lens falls back to a plain clear lens. It needs a WebGL path, as resting glass has, so Safari on iPhone shows it too.
+2. **Segmented control's smear:** what crosses its lens's rim is smeared a little narrower and lighter than iOS's. Its dark look isn't measured yet.
+3. **Light page bands:** iOS greys the bands a little toward the bar's edge, and Liquent doesn't yet.
+4. **No screenshot tests in CI:** fidelity to iOS can slip unnoticed. The harness used for these measurements should run in CI against stored iOS references.
+5. **Performance on phones:** each frame of a drag rebuilds the label lens's filter. It needs measuring on a mid-range Android phone and an iPhone.
+6. **The site isn't live yet** at liquent.billx.ir (Cloudflare Pages, to be set up).
+
+## Next (0.3)
 
 - [x] Tab bar: magnify under the lens, grow while held, carry the lens on a tap.
 - [ ] **Tab bar accessory**: a glass capsule above the bar (Now Playing), with the same width and an 8 pt gap.
@@ -37,7 +48,7 @@ What Liquent already has and these don't:
 - [ ] **Toolbar select mode**: a toolbar that morphs into a different set of actions.
 - [ ] Slider and switch lens, matched side by side against Settings: lens size, rim, release timing.
 
-## Then (0.3)
+## Then (0.4)
 
 - [ ] **Control Center kit**:
   - module grid;

@@ -139,17 +139,27 @@ const BACKDROP: LensOptions = {
   lightLifts: true,
 };
 
-// A segmented control's lens bends its labels with Aave's toggle group's
-// shape: a narrower band and a little dispersion.
+// A segmented control's lifted lens bends its labels as iOS 27.2's does (in
+// Music's search, light): no larger, but what crosses its rim is drawn out
+// along it into a dark smear and squeezed further in, split into colours.
+// It's iOS's one lens, the tab bar's (BACKDROP), whose bend is as wide in
+// points whatever the lens's size: a segmented control's lens is shorter, so
+// its bend reaches further into it, as a share of its height (1.8 times,
+// fitted by eye to Music's).
+// Ink, so black and white labels split too.
 // --lq-segment-bend overrides the strength.
+const SEGMENT_REACH = 1.8;
 const SEGMENT_LENS: LensOptions = {
-  strength: 0.3,
+  ...BACKDROP,
+  strength: BACKDROP.strength * SEGMENT_REACH,
   strengthProperty: "--lq-segment-bend",
-  dispersion: 0.1,
-  depth: 2.5,
-  dome: 0,
-  splay: 1,
-  lightLifts: true,
+  dispersionProperty: "--lq-segment-dispersion",
+  band: { at: BACKDROP.band!.at.map((at) => at * SEGMENT_REACH), pull: BACKDROP.band!.pull },
+  // Softened all round, as iOS softens what its lens smears.
+  blur: 0.6,
+  blurAcross: false,
+  ink: true,
+  shine: 0,
 };
 
 function attach(
@@ -298,7 +308,8 @@ function attach(
     raise.tune(liftStiffness, liftDamping);
     x.set(target, instant);
     raise.set(lifted ? 1 : 0, instant);
-    grow.set(lifted && gesture ? press : 1, instant);
+    // Reduce Motion keeps the control its size: it would only jump.
+    grow.set(lifted && gesture && !prefersReducedMotion() ? press : 1, instant);
   };
 
   const settle = (instant = false) => {
