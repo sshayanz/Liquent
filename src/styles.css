@@ -277,6 +277,11 @@
   background: var(--lq-rim, none) 0 0 / 100% 100%;
 }
 
+/* A lens that draws what's behind it keeps its rim where it has it already. */
+.lq-drawn[data-behind]::after {
+  content: none;
+}
+
 .lq-glass::after {
   content: "";
   position: absolute;

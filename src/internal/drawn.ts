@@ -295,8 +295,28 @@ function split(list: string): string[] {
 
 const SIDES: Record<string, number> = { top: 0, right: 90, bottom: 180, left: 270 };
 
-// A computed linear-gradient() for a box, or null if it's anything else.
+// A place along a box's side: a length, a share of it, or a keyword.
+const offset = (value: string | undefined, length: number) =>
+  value?.endsWith("px") ? parseFloat(value) : percent(value === "center" ? "50%" : value, 0.5) * length;
+
+// A computed circular radial-gradient() of a set size, as glass lights itself
+// with, or null if it's any other.
+function radial(pen: CanvasRenderingContext2D, inner: string, box: DOMRect): CanvasGradient | null {
+  const stops = split(inner);
+  const shape = /^(?:circle\s*)?(?:([\d.]+)px)?\s*(?:at\s+(\S+)(?:\s+(\S+))?)?$/.exec(stops[0]!);
+  if (!shape?.[1]) return null;
+  stops.shift();
+  const radius = parseFloat(shape[1]);
+  // With one place given, it's across; down is then the middle, as with none.
+  const cx = box.x + offset(shape[2] ?? "center", box.width);
+  const cy = box.y + offset(shape[3] ?? "center", box.height);
+  return colourStops(pen.createRadialGradient(cx, cy, 0, cx, cy, radius), stops, radius);
+}
+
+// A computed linear-gradient() or radial-gradient() for a box, or null if it's anything else.
 function gradient(pen: CanvasRenderingContext2D, value: string, box: DOMRect): CanvasGradient | null {
+  const round = /^radial-gradient\((.*)\)$/s.exec(value)?.[1];
+  if (round) return radial(pen, round, box);
   const inner = /^linear-gradient\((.*)\)$/s.exec(value)?.[1];
   if (!inner) return null;
   const stops = split(inner);
@@ -322,10 +342,14 @@ function gradient(pen: CanvasRenderingContext2D, value: string, box: DOMRect): C
   const half = (Math.abs(box.width * dx) + Math.abs(box.height * dy)) / 2;
   const cx = box.x + box.width / 2;
   const cy = box.y + box.height / 2;
-  const made = pen.createLinearGradient(cx - dx * half, cy - dy * half, cx + dx * half, cy + dy * half);
+  return colourStops(pen.createLinearGradient(cx - dx * half, cy - dy * half, cx + dx * half, cy + dy * half), stops, 2 * half);
+}
+
+// Adds CSS colour stops to a gradient `length` px long.
+function colourStops(made: CanvasGradient, stops: string[], length: number): CanvasGradient | null {
   const placed = stops.map((stop) => {
     const at = /^(.*?)\s+(-?[\d.]+)(%|px)$/.exec(stop);
-    return at ? { colour: at[1]!, at: at[3] === "%" ? parseFloat(at[2]!) / 100 : parseFloat(at[2]!) / (2 * half) } : { colour: stop, at: NaN };
+    return at ? { colour: at[1]!, at: at[3] === "%" ? parseFloat(at[2]!) / 100 : parseFloat(at[2]!) / length } : { colour: stop, at: NaN };
   });
   if (placed.length < 2) return null;
   if (Number.isNaN(placed[0]!.at)) placed[0]!.at = 0;
@@ -714,6 +738,7 @@ function paintInto(
   across: number,
   down: number,
   near: DOMRect | null,
+  over?: (pen: CanvasRenderingContext2D) => void,
 ): boolean {
   const { gl, pen, paper } = on;
   const from = made.from;
@@ -736,6 +761,8 @@ function paintInto(
       piece.paint(pen, box);
     });
     pen.restore();
+    pen.globalAlpha = 1;
+    over?.(pen);
   };
   const upload = () => {
     gl.activeTexture(gl.TEXTURE0);
@@ -817,15 +844,112 @@ function parse(pen: CanvasRenderingContext2D, colour: string): [number, number, 
   return [r / 255, g / 255, b / 255, a];
 }
 
+// Pictures of glass's rims (--lq-rim), ready to paint, by their URL.
+const rims = new Map<string, HTMLImageElement>();
+
+function rimOf(glass: HTMLElement): HTMLImageElement | null {
+  const url = /url\(["']?(.*?)["']?\)/.exec(getComputedStyle(glass).getPropertyValue("--lq-rim"))?.[1];
+  if (!url) return null;
+  let picture = rims.get(url);
+  if (!picture) {
+    if (rims.size > 64) rims.clear();
+    picture = new Image();
+    picture.src = url;
+    rims.set(url, picture);
+  }
+  return picture.complete && picture.naturalWidth ? picture : null;
+}
+
+// A box's outer shadows, as CSS draws them round it: its hairlines and its
+// drop. Inset ones lie under a face drawn over the box, and aren't seen.
+function shadows(pen: CanvasRenderingContext2D, style: CSSStyleDeclaration, box: DOMRect, scale: number): void {
+  if (style.boxShadow === "none") return;
+  const radius = parseFloat(style.borderTopLeftRadius) || 0;
+  // Canvas shadows are cast in its own pixels, not the page's.
+  const density = pen.getTransform().a;
+  // Cast from a shape drawn this far off, so only its shadow is seen.
+  const away = 10000;
+  for (const layer of split(style.boxShadow).reverse()) {
+    if (/\binset\b/.test(layer)) continue;
+    const colour = /(?:rgba?|color|oklch|oklab|lab|lch|hsla?)\([^)]*\)|#[\da-f]+|transparent/i.exec(layer)?.[0];
+    if (!colour || transparent(colour)) continue;
+    const [x = 0, y = 0, blur = 0, spread = 0] = (layer.replace(colour, "").match(/-?[\d.]+px/g) ?? []).map((n) => parseFloat(n) * scale);
+    pen.save();
+    // Not under the box itself.
+    pen.beginPath();
+    const room = Math.abs(x) + Math.abs(y) + blur + Math.abs(spread) + 2;
+    pen.rect(box.x - room, box.y - room, box.width + 2 * room, box.height + 2 * room);
+    rounded(pen, box, radius * scale);
+    pen.clip("evenodd");
+    pen.shadowColor = colour;
+    pen.shadowBlur = blur * density;
+    pen.shadowOffsetX = (x + away) * density;
+    pen.shadowOffsetY = y * density;
+    const grown = new DOMRect(box.x - spread - away, box.y - spread, box.width + 2 * spread, box.height + 2 * spread);
+    rounded(pen, grown, Math.max(0, radius * scale + spread));
+    pen.fillStyle = "#000";
+    pen.fill();
+    pen.restore();
+  }
+}
+
+// Glass that draws its whole face (see optics.ts), painted as it's seen: its
+// shadows, its face, and its rim and light over that. Glass that doesn't is
+// left out.
+function paintGlass(pen: CanvasRenderingContext2D, glass: HTMLElement): void {
+  const face = glass.querySelector<HTMLCanvasElement>(":scope > .lq-drawn > canvas");
+  if (!face?.width) return;
+  const outer = glass.getBoundingClientRect();
+  // The page may scale the glass, as a bar grows while held: its shadows with it.
+  shadows(pen, getComputedStyle(glass), outer, glass.offsetWidth ? outer.width / glass.offsetWidth : 1);
+  const box = face.getBoundingClientRect();
+  pen.drawImage(face, box.x, box.y, box.width, box.height);
+  const whole = glass.getBoundingClientRect();
+  const rim = rimOf(glass);
+  if (rim) pen.drawImage(rim, whole.x, whole.y, whole.width, whole.height);
+  // The light it casts on itself, held or pressed, over its whole box.
+  for (const pseudo of ["::before", "::after"]) {
+    const style = getComputedStyle(glass, pseudo);
+    const alpha = parseFloat(style.opacity);
+    if (style.content === "none" || !(alpha > 0)) continue;
+    const pieces: Piece[] = [];
+    boxes(glass, style, alpha, () => {}, pieces);
+    for (const piece of pieces) {
+      pen.globalAlpha = piece.alpha;
+      piece.paint(pen, whole);
+    }
+    pen.globalAlpha = 1;
+  }
+}
+
+// How the light glass casts on itself stands, as it comes and goes.
+const lit = (glass: HTMLElement) =>
+  ["::before", "::after"].map((pseudo) => {
+    const style = getComputedStyle(glass, pseudo);
+    return `${style.opacity},${style.backgroundImage}`;
+  });
+
 /**
  * Makes `glass` a lens over `content` that draws its own bent rim, in a
  * canvas kept inside it, under everything else it holds. It follows the
  * glass and the content by itself, each frame, so `update` does nothing.
+ *
+ * With `behind`, it's a lens that bends what's behind it, as a tab bar's
+ * lifted lens bends the bar and the page: `content` is the page's marked
+ * picture, `behind` the glass over it that's behind the lens, which must draw
+ * its whole face. What it shows is then as the page shows it, not frosted or
+ * tinted again, and `update(amount)` sets how far it bends.
  */
-export function createDrawnLens(glass: HTMLElement, content: HTMLElement, options: LensOptions): Lens {
+export function createDrawnLens(
+  glass: HTMLElement,
+  content: HTMLElement,
+  options: LensOptions,
+  behind?: () => readonly HTMLElement[],
+): Lens {
   const made = scene(content);
   const layer = document.createElement("i");
   layer.className = "lq-drawn";
+  if (behind) layer.dataset.behind = "";
   layer.setAttribute("aria-hidden", "true");
   const canvas = document.createElement("canvas");
   const to = shownIn(canvas);
@@ -841,6 +965,7 @@ export function createDrawnLens(glass: HTMLElement, content: HTMLElement, option
   let fieldOf: Stage | null = null;
   let last = "";
   let was = "";
+  let amount = 1;
 
   const read = () => {
     const style = getComputedStyle(glass);
@@ -848,7 +973,7 @@ export function createDrawnLens(glass: HTMLElement, content: HTMLElement, option
     if (!shape) return;
     ({ reach, dispersion } = tuning(style, shape, options));
     const frost = parseFloat(style.getPropertyValue("--lq-blur"));
-    blur = Number.isFinite(frost) ? frost : 3;
+    blur = behind ? (options.blur ?? 0) : Number.isFinite(frost) ? frost : 3;
     const density = Math.min(devicePixelRatio || 1, 2);
     const key = [shape.width, shape.height, shape.radius, shape.exponent ?? 2, density, JSON.stringify(options)].join("|");
     if (key !== fieldKey) field = null;
@@ -891,13 +1016,23 @@ export function createDrawnLens(glass: HTMLElement, content: HTMLElement, option
       // The glass may be scaled; its reach is with it. A displacement of
       // `reach` pulls from half that far (see lens.ts).
       const scale = Math.min(at.width, at.height) / Math.min(shape.width, shape.height);
-      const pulled = (reach * scale) / 2;
-      const frost = blur * scale;
-      const margin = Math.ceil(pulled * (1 + 0.2 * dispersion)) + 1;
+      const pulled = (reach * scale * amount) / 2;
+      const frost = blur * scale * (behind ? amount : 1);
+      // A lens that bends outwards, as a tab bar's over its bar, pulls from as far.
+      const margin = Math.ceil(Math.abs(pulled) * (1 + 0.2 * dispersion)) + 1;
       const finished = getComputedStyle(glass);
-      const tint = finished.backgroundColor;
-      const { gain, saturation } = finishOf(finished);
+      // What's behind is shown as it is: the glass's own frost and tint are already in it.
+      const tint = behind ? "transparent" : finished.backgroundColor;
+      const { gain, saturation } = behind ? { gain: 1, saturation: 1 } : finishOf(finished);
       const from = made.from;
+      // The glass behind, where it is and what it shows.
+      const backs = behind?.() ?? [];
+      let backed = "";
+      for (const back of backs) {
+        const box = back.getBoundingClientRect();
+        const face = back.querySelector<HTMLCanvasElement>(":scope > .lq-drawn > canvas");
+        backed += `|${box.x.toFixed(2)},${box.y.toFixed(2)},${box.width.toFixed(2)},${box.height.toFixed(2)},${face?.width ?? 0},${face?.height ?? 0},${rimOf(back)?.src.length ?? 0},${lit(back)}`;
+      }
       const key = [
         (at.x - from.x).toFixed(2),
         (at.y - from.y).toFixed(2),
@@ -912,6 +1047,7 @@ export function createDrawnLens(glass: HTMLElement, content: HTMLElement, option
         saturation,
         fieldKey,
         made.key,
+        backed,
       ].join("|");
       if (key === last) return;
       last = key;
@@ -923,7 +1059,8 @@ export function createDrawnLens(glass: HTMLElement, content: HTMLElement, option
       let span: [number, number];
       let origin: [number, number];
       let finer = 1;
-      const whole = paintWhole(on, made, density);
+      // Glass behind is drawn afresh as it moves, so it's painted with the content under each lens.
+      const whole = behind ? null : paintWhole(on, made, density);
       if (whole) {
         under = whole.texture;
         span = [whole.across, whole.down];
@@ -933,7 +1070,8 @@ export function createDrawnLens(glass: HTMLElement, content: HTMLElement, option
         const across = Math.ceil((at.width + 2 * margin) * density);
         const down = Math.ceil((at.height + 2 * margin) * density);
         const near = new DOMRect(at.x - margin, at.y - margin, at.width + 2 * margin, at.height + 2 * margin);
-        if (!paintInto(on, made, on.under, near.x, near.y, density, across, down, near)) return;
+        const over = behind ? (pen: CanvasRenderingContext2D) => backs.forEach((back) => paintGlass(pen, back)) : undefined;
+        if (!paintInto(on, made, on.under, near.x, near.y, density, across, down, near, over)) return;
         under = on.under;
         span = [across, down];
         origin = [margin * density, margin * density];
@@ -1029,7 +1167,11 @@ export function createDrawnLens(glass: HTMLElement, content: HTMLElement, option
         lenses.delete(drawn);
       }
     },
-    update() {},
+    update(next) {
+      if (!behind || next === undefined) return;
+      amount = clamp(next, 0, 1);
+      lens.setActive(amount > 0);
+    },
     refit() {
       if (active) read();
     },

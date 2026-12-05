@@ -1,0 +1,53 @@
+name: Shots
+
+# Screenshots of the site in Chromium and in WebKit (as Safari and every iPhone
+# browser draw it), pushed to the `shots` branch, for checking glass in WebKit
+# without a Mac or an iPhone.
+on:
+  push:
+    branches: ["webkit-*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: shots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check the library
+        run: |
+          mkdir -p out
+          npm install >/dev/null 2>&1
+          { npm run typecheck && npm test; } > out/checks.txt 2>&1 && echo PASS >> out/checks.txt || echo FAIL >> out/checks.txt
+      - name: Build the site
+        working-directory: site
+        run: |
+          npm install
+          npm run build
+      - name: Browsers
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm install playwright@1
+          npx playwright install --with-deps chromium webkit
+      - name: Shoot
+        run: |
+          (cd site && npx vite preview --port 5199 --strictPort &) 
+          npx --yes wait-on http://localhost:5199/ -t 60000
+          cp .github/shots/shoot.mjs /tmp/pw/ && node /tmp/pw/shoot.mjs http://localhost:5199/ "$PWD/out"
+      - name: Push the shots
+        run: |
+          cd out
+          git init -q -b shots
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          echo "${{ github.sha }}" > SHA
+          git add -A && git commit -qm "Shots of ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" shots

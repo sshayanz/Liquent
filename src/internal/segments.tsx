@@ -22,8 +22,10 @@ import { useControllable } from "./controllable";
 import { cx } from "./cx";
 import { held } from "./hold";
 import { useLayout } from "./layout";
+import { createDrawnLens, drawsLens } from "./drawn";
 import { createBackdropLens, createLens, quiet, understudy, unseen, type LensOptions } from "./lens";
-import { kindOf, refractSelection, refractsBackdrop, rehearsing, useRefraction } from "./refraction";
+import { drawsWhole } from "./optics";
+import { findBackdrop, kindOf, refractSelection, refractsBackdrop, rehearsing, useRefraction } from "./refraction";
 import { createSpring, prefersReducedMotion } from "./spring";
 
 /** One choice: a tab bar's tab, which may have an icon or a link, or a segment. */
@@ -162,6 +164,42 @@ const SEGMENT_LENS: LensOptions = {
   shine: 0,
 };
 
+// WebKit (Safari, and every browser on iOS) can't filter what's behind the
+// lens. Where the bar is over a marked picture, and so draws its whole face
+// (see optics.ts), the lens draws the bend itself instead (see drawn.ts):
+// the picture, and the bar's face and rim over it, bent through the same
+// lens as Chromium's filter, under the lens's labels. The picture is looked
+// for as the lens lifts: a page may put it in place after the bar, or swap it.
+// Over anything else the lens keeps its fill (data-bends).
+function drawnBackdrop(bar: HTMLElement, lens: HTMLElement, glass: HTMLElement) {
+  if (!drawsLens()) return null;
+  let over: HTMLElement | null = null;
+  let drawn: ReturnType<typeof createDrawnLens> | null = null;
+  const drop = () => {
+    drawn?.destroy();
+    drawn = over = null;
+    bar.removeAttribute("data-bends");
+  };
+  return {
+    update(amount: number) {
+      if (amount > 0 && !drawn) {
+        const behind = findBackdrop(glass);
+        if (behind !== over) drop();
+        if (behind && drawsWhole(behind)) {
+          over = behind;
+          drawn = createDrawnLens(lens, behind, BACKDROP, () => [glass]);
+          bar.setAttribute("data-bends", "");
+        }
+      }
+      drawn?.update(amount);
+      // Settled, it lets go, and looks again at the next lift.
+      if (amount <= 0 && drawn) drop();
+    },
+    refit: () => drawn?.refit(),
+    destroy: drop,
+  };
+}
+
 function attach(
   { bar, glass, thumb, labels, lensed, lens, tint, row }: Parts,
   options: LensOptions,
@@ -212,10 +250,10 @@ function attach(
   const refraction = createLens(lens, lensed, options, labels);
   // On a light page the lifted lens also bends what's behind it, the bar's
   // glass and the page, with the same lens, where the browser can.
-  const backdrop = bendsBackdrop && refractsBackdrop() ? createBackdropLens(lens, BACKDROP) : null;
+  const backdrop = !bendsBackdrop ? null : refractsBackdrop() ? createBackdropLens(lens, BACKDROP) : drawnBackdrop(bar, lens, glass);
   let lensing = false;
   // Whether the lens bends what's behind it, and so needs no fill to be seen.
-  bar.toggleAttribute("data-bends", backdrop !== null);
+  if (refractsBackdrop()) bar.toggleAttribute("data-bends", backdrop !== null);
 
   // Whether the selection is off the selected tab (data-away). Over it,
   // lifted or not, the selection draws that tab's label: the tint at rest,

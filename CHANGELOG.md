@@ -9,6 +9,7 @@
 
 ### Tab bar
 
+- In Safari, and every browser on iPhone, the held lens now bends the bar and the picture behind it as in Chrome: the bar looks thinner through it, the picture shows along its top and bottom, and the bar's end curves in from its rim. Over a marked picture (`data-liquent-backdrop`), where the bar draws its whole face, the lens draws the bend itself with WebGL; over anything else it keeps its fill.
 - On a dark page the bar is darker at rest and lighter while held, and the selected tab's well is darker, as in iOS 27.2's Music: 29, 47 and 12 over black.
 - With Reduce Motion the bar no longer grows while held.
 
