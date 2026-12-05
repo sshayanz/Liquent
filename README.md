@@ -5,8 +5,8 @@
 <h1 align="center">Liquent</h1>
 
 <p align="center">
-  <b>Liquid Glass for React.</b><br />
-  Glass that bends, frosts and catches the light, in every direction you write.
+  <b>Liquid Glass for the web.</b><br />
+  iOS 26 and iOS 27 style glass components for React: glass that bends, frosts and catches the light, in every direction you write.
 </p>
 
 <p align="center">
