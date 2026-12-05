@@ -43,7 +43,7 @@ export interface ComboboxProps extends Omit<InputHTMLAttributes<HTMLInputElement
   inputValue?: string;
   /** Called as what's typed changes, as to fetch the items that match it. */
   onInputValueChange?: (text: string) => void;
-  /** Whether an item is listed for what's typed. Defaults to its label holding it, compared with `foldText`: any case, and Persian and Arabic letters, digits and half-spaces however they were typed. */
+  /** Whether an item is listed for what's typed. Defaults to its label holding it, compared with `foldText`: any case, Persian and Arabic letters, digits and half-spaces however they were typed, Latin accents, ß and Russian ё. */
   filter?: (item: ComboboxItem, text: string) => boolean;
   /** Its field's height: `sm` 28, `md` 32 or `lg` 40 px. With none, its own, or the `size` of the Modal it's in. */
   size?: "sm" | "md" | "lg";
@@ -87,6 +87,10 @@ export const foldText = (text: string): string =>
     .replace(/[\u200C\u200D\u0640\u064B-\u065F\u0670]/g, "")
     .replace(/[\u06F0-\u06F9]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
     .replace(/[\u0660-\u0669]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
+    // Latin accents (Müller, café), as German and French are searched; ß as ss; Russian ё as е.
+    .replace(/[\u00C0-\u024F\u1E00-\u1EFF]/g, (letter) => letter.normalize("NFD").replace(/[\u0300-\u036F]/g, ""))
+    .replace(/[\u00DF\u1E9E]/g, "ss")
+    .replace(/[\u0401\u0451]/g, "\u0435")
     .replace(/\s+/g, " ")
     .trim()
     .toLowerCase();

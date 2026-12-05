@@ -961,26 +961,20 @@
   z-index: 0;
 }
 
-/* A tab bar's lens bends what's behind it on any page, as iOS 27's does,
-   once it has dropped under the labels. Through it the bar looks thinner
-   and the page shows above and below it (see BACKDROP in segments.tsx).
-   It needs no fill then: what it shows is the bar itself. */
-.lq-tab-bar[data-under] .lq-tab-lens.lq-glass {
+/* A tab bar's lens, and a segmented control's, bends what's behind it on any
+   page, as iOS 27's does, once it has dropped under the labels. Through it
+   the bar or track looks thinner and the page shows above and below it (see
+   BACKDROP in segments.tsx). It needs no fill then: what it shows is the bar
+   itself. */
+:is(.lq-tab-bar, .lq-segmented)[data-under] .lq-tab-lens.lq-glass {
   z-index: 0;
   -webkit-backdrop-filter: var(--lq-filter, none);
   backdrop-filter: var(--lq-filter, none);
 }
 
-.lq-tab-bar[data-bends] .lq-tab-lens.lq-glass,
-.lq-tab-bar[data-bends][data-lifted] .lq-tab-lens.lq-glass {
+:is(.lq-tab-bar, .lq-segmented)[data-bends] .lq-tab-lens.lq-glass,
+:is(.lq-tab-bar, .lq-segmented)[data-bends][data-lifted] .lq-tab-lens.lq-glass {
   background-color: transparent;
-}
-
-/* A segmented control's bend is one strength, so it's the rim that holds it:
-   it lifts and settles with the rim's light. */
-.lq-segmented[data-refracting][data-light] .lq-tab-rim {
-  -webkit-backdrop-filter: var(--lq-filter, none);
-  backdrop-filter: var(--lq-filter, none);
 }
 
 /* A tab bar's lens on a light page changes over with its lift, so the

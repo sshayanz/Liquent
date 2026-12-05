@@ -164,6 +164,18 @@ const SEGMENT_LENS: LensOptions = {
   shine: 0,
 };
 
+// A segmented control's lifted lens bends its track and the page behind it
+// as the tab bar's does: iOS's one lens again, its bend as wide in points, so
+// reaching as much further into the shorter lens as its labels' does.
+// --lq-segment-backdrop-bend overrides the strength.
+const SEGMENT_BACKDROP: LensOptions = {
+  ...BACKDROP,
+  strength: BACKDROP.strength * SEGMENT_REACH,
+  strengthProperty: "--lq-segment-backdrop-bend",
+  dispersionProperty: "--lq-segment-backdrop-dispersion",
+  band: SEGMENT_LENS.band,
+};
+
 // WebKit (Safari, and every browser on iOS) can't filter what's behind the
 // lens. Where the bar is over a marked picture, and so draws its whole face
 // (see optics.ts), the lens draws the bend itself instead (see drawn.ts):
@@ -171,7 +183,7 @@ const SEGMENT_LENS: LensOptions = {
 // lens as Chromium's filter, under the lens's labels. The picture is looked
 // for as the lens lifts: a page may put it in place after the bar, or swap it.
 // Over anything else the lens keeps its fill (data-bends).
-function drawnBackdrop(bar: HTMLElement, lens: HTMLElement, glass: HTMLElement) {
+function drawnBackdrop(bar: HTMLElement, lens: HTMLElement, glass: HTMLElement, options: LensOptions) {
   if (!drawsLens()) return null;
   let over: HTMLElement | null = null;
   let drawn: ReturnType<typeof createDrawnLens> | null = null;
@@ -187,7 +199,7 @@ function drawnBackdrop(bar: HTMLElement, lens: HTMLElement, glass: HTMLElement) 
         if (behind !== over) drop();
         if (behind && drawsWhole(behind)) {
           over = behind;
-          drawn = createDrawnLens(lens, behind, BACKDROP, () => [glass]);
+          drawn = createDrawnLens(lens, behind, options, () => [glass]);
           bar.setAttribute("data-bends", "");
         }
       }
@@ -200,10 +212,23 @@ function drawnBackdrop(bar: HTMLElement, lens: HTMLElement, glass: HTMLElement) 
   };
 }
 
+// A rounded box as a path, its corners as wide as rx and as tall as ry.
+function capsule(left: number, top: number, width: number, height: number, rx: number, ry: number): string {
+  const right = left + width;
+  const bottom = top + height;
+  const f = (n: number) => n.toFixed(2);
+  return (
+    `M${f(left + rx)} ${f(top)}H${f(right - rx)}A${f(rx)} ${f(ry)} 0 0 1 ${f(right)} ${f(top + ry)}` +
+    `V${f(bottom - ry)}A${f(rx)} ${f(ry)} 0 0 1 ${f(right - rx)} ${f(bottom)}` +
+    `H${f(left + rx)}A${f(rx)} ${f(ry)} 0 0 1 ${f(left)} ${f(bottom - ry)}` +
+    `V${f(top + ry)}A${f(rx)} ${f(ry)} 0 0 1 ${f(left + rx)} ${f(top)}Z`
+  );
+}
+
 function attach(
   { bar, glass, thumb, labels, lensed, lens, tint, row }: Parts,
   options: LensOptions,
-  bendsBackdrop: boolean,
+  behind: LensOptions,
   select: (index: number) => void,
   ahead = true,
 ): Controller {
@@ -226,6 +251,8 @@ function attach(
   // centre of the resting selection in the lens's copy of the labels.
   let magnify = 1;
   let press = 1;
+  // The lens's corner radius, unscaled.
+  let radius = 0;
   let originX = 0;
   let originY = 0;
   // Where a tapped tab's lens is carried, lifted, before it lands.
@@ -250,7 +277,7 @@ function attach(
   const refraction = createLens(lens, lensed, options, labels);
   // On a light page the lifted lens also bends what's behind it, the bar's
   // glass and the page, with the same lens, where the browser can.
-  const backdrop = !bendsBackdrop ? null : refractsBackdrop() ? createBackdropLens(lens, BACKDROP) : drawnBackdrop(bar, lens, glass);
+  const backdrop = refractsBackdrop() ? createBackdropLens(lens, behind) : drawnBackdrop(bar, lens, glass, behind);
   let lensing = false;
   // Whether the lens bends what's behind it, and so needs no fill to be seen.
   if (refractsBackdrop()) bar.toggleAttribute("data-bends", backdrop !== null);
@@ -273,6 +300,7 @@ function attach(
     growY = parseFloat(style.getPropertyValue("--lq-lens-grow-y")) || 0;
     magnify = parseFloat(style.getPropertyValue("--lq-lens-magnify")) || 1;
     press = parseFloat(style.getPropertyValue("--lq-press-grow")) || 1;
+    radius = parseFloat(getComputedStyle(lens).borderTopLeftRadius) || height / 2;
     originX = lens.offsetLeft - lensed.offsetLeft + width / 2;
     originY = lens.offsetTop - lensed.offsetTop + height / 2;
   };
@@ -309,6 +337,17 @@ function attach(
       lensing = lift > 0.01;
       bar.toggleAttribute("data-lensing", lensing);
       refraction.setActive(lensing);
+      if (!lensing) labels.style.removeProperty("clip-path");
+    }
+    // While it's lifted, what the lens shows takes the place of the labels
+    // under it, as iOS's does: they're cut away there, so a label it passes
+    // over isn't seen twice, once as it is and once in the lens's copy of it.
+    if (lensing) {
+      const across = width * sx;
+      const down = height * sy;
+      const left = lens.offsetLeft + x + (width - across) / 2 - labels.offsetLeft;
+      const top = lens.offsetTop + (height - down) / 2 - labels.offsetTop;
+      labels.style.clipPath = `path(evenodd, "M-9999 -9999H9999V9999H-9999Z ${capsule(left, top, across, down, Math.min(radius * sx, across / 2), Math.min(radius * sy, down / 2))}")`;
     }
     // The bend grows as the lens lifts and fades as it settles, so it never
     // switches on or off at a visible strength. On a light page the lens
@@ -539,7 +578,7 @@ function attach(
   window.addEventListener("blur", reset);
   observer.observe(bar);
 
-  const ready = ahead ? rehearse(bar, options, bendsBackdrop, () => (gesture ? -1 : active)) : () => {};
+  const ready = ahead ? rehearse(bar, options, behind, () => (gesture ? -1 : active)) : () => {};
 
   return {
     setActive(index) {
@@ -593,7 +632,7 @@ const STEPS = 20;
  * frame however long the frame takes, and is gone. Returns a function that
  * calls it off.
  */
-function rehearse(bar: HTMLElement, options: LensOptions, bendsBackdrop: boolean, selected: () => number): () => void {
+function rehearse(bar: HTMLElement, options: LensOptions, behind: LensOptions, selected: () => number): () => void {
   let copy: HTMLElement | null = null;
   let instance: Controller | null = null;
   let unfit = () => {};
@@ -611,7 +650,7 @@ function rehearse(bar: HTMLElement, options: LensOptions, bendsBackdrop: boolean
     copy = understudy(bar);
     const part = (selector: string) => copy!.querySelector<HTMLElement>(selector);
     // The lens is fitted as the bar's is (see Segments), which React does there.
-    unfit = refractSelection(part(".lq-tab-lens")!, bendsBackdrop === false);
+    unfit = refractSelection(part(".lq-tab-lens")!, false);
     instance = attach(
       {
         bar: copy,
@@ -624,7 +663,7 @@ function rehearse(bar: HTMLElement, options: LensOptions, bendsBackdrop: boolean
         row: part(".lq-tab-row")!,
       },
       options,
-      bendsBackdrop,
+      behind,
       () => {},
       false,
     );
@@ -699,11 +738,11 @@ export const Segments: ForwardRefExoticComponent<SegmentsProps & RefAttributes<H
   const icons = !segmented && items.some((item) => item.icon !== undefined);
 
   useRefraction(glassRef);
-  // Where the browser can, the lens bends what's behind it, the bar's glass
-  // and the page, as thick glass does at its rim: a tab bar's with its own
-  // lens (see attach), a segmented control's as before. The labels sit above
-  // it and it bends them on its own (see lens.ts), so they bend once.
-  useRefraction(lensRef, true, segmented);
+  // The lens bends what's behind it, the bar's glass and the page, as thick
+  // glass does at its rim, with its own lens (see attach), a tab bar's and a
+  // segmented control's alike. The labels sit above it and it bends them on
+  // its own (see lens.ts), so they bend once.
+  useRefraction(lensRef, true, false);
 
   useEffect(() => {
     latest.current = { items, selected, setValue };
@@ -722,7 +761,7 @@ export const Segments: ForwardRefExoticComponent<SegmentsProps & RefAttributes<H
         row: rowRef.current!,
       },
       segmented ? SEGMENT_LENS : LENS,
-      !segmented,
+      segmented ? SEGMENT_BACKDROP : BACKDROP,
       (index) => {
         const item = latest.current.items[index];
         if (item) latest.current.setValue(item.value);

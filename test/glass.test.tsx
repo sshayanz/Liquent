@@ -670,26 +670,18 @@ test("glass whose corners are a squircle's is fitted with a lens of its own", ()
   expect(lens("named")).toBe(lens("squircle"));
 });
 
-test("a segmented control's lifted lens is fitted for its corners' shape too", () => {
+test("a segmented control's lifted lens bends what's behind it, as a tab bar's does", () => {
   browse(CHROME);
   const items = [
     { value: "day", label: "Day" },
     { value: "week", label: "Week" },
   ];
-  const { container } = render(
-    <div>
-      <style>{`.lq-tab-lens { border-top-left-radius: 14px } .squircle .lq-tab-lens { corner-top-left-shape: superellipse(2) }`}</style>
-      <SegmentedControl aria-label="Round" items={items} defaultValue="day" />
-      <div className="squircle">
-        <SegmentedControl aria-label="Squircle" items={items} defaultValue="day" />
-      </div>
-    </div>,
-  );
-  // The lens bends what's behind it through a filter drawn for its shape: one for round corners, another for a squircle's.
-  const [round, squircle] = [...container.querySelectorAll<HTMLElement>(".lq-tab-lens")].map((lens) => lens.style.getPropertyValue("--lq-filter"));
-  expect(round).toMatch(/^url\("#liquent-selection-/);
-  expect(squircle).toMatch(/^url\("#liquent-selection-/);
-  expect(squircle).not.toBe(round);
+  const { container } = render(<SegmentedControl aria-label="Range" items={items} defaultValue="day" />);
+  const control = container.querySelector<HTMLElement>(".lq-segmented")!;
+  // It needs no fill of its own, then: what it shows is the track, bent.
+  expect(control.hasAttribute("data-bends")).toBe(true);
+  // Nothing is bent at rest: the lens has no filter of its own until it lifts.
+  expect(control.querySelector<HTMLElement>(".lq-tab-lens")!.style.getPropertyValue("--lq-filter")).toBe("");
 });
 
 test("lights a field's rim as macOS does: a line along the top and bottom edges with a glow inside it, and none at the ends", () => {

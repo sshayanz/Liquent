@@ -24,7 +24,7 @@ export interface Labels {
   noResults: string;
 }
 
-export type Locale = "en" | "fa";
+export type Locale = "en" | "fa" | "de" | "ru";
 
 const LABELS: Record<Locale, Labels> = {
   en: {
@@ -50,6 +50,32 @@ const LABELS: Record<Locale, Labels> = {
     resize: "تغییر اندازه",
     search: "جستجو",
     noResults: "نتیجه‌ای پیدا نشد",
+  },
+  // As macOS and iOS word them in German.
+  de: {
+    clear: "Löschen",
+    close: "Schließen",
+    loading: "Wird geladen",
+    decrease: "Verringern",
+    increase: "Erhöhen",
+    showOptions: "Optionen einblenden",
+    toggleSidebar: "Seitenleiste ein-/ausblenden",
+    resize: "Größe ändern",
+    search: "Suchen",
+    noResults: "Keine Ergebnisse",
+  },
+  // As macOS and iOS word them in Russian.
+  ru: {
+    clear: "Очистить",
+    close: "Закрыть",
+    loading: "Загрузка",
+    decrease: "Уменьшить",
+    increase: "Увеличить",
+    showOptions: "Показать варианты",
+    toggleSidebar: "Показать или скрыть боковое меню",
+    resize: "Изменить размер",
+    search: "Поиск",
+    noResults: "Нет результатов",
   },
 };
 

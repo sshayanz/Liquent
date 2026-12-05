@@ -83,6 +83,30 @@ test("foldText matches Persian however it was typed", () => {
   expect(foldText("  Apple ")).toBe("apple");
 });
 
+test("foldText matches German and Russian however they were typed", () => {
+  expect(foldText("Müller")).toBe(foldText("muller"));
+  expect(foldText("Straße")).toBe(foldText("strasse"));
+  expect(foldText("Ёлка")).toBe(foldText("елка"));
+  // Й is its own letter in Russian, not и with a mark.
+  expect(foldText("Йошкар")).not.toBe(foldText("Иошкар"));
+});
+
+test("LiquentProvider names the built-in buttons in German and Russian", () => {
+  const { unmount } = render(
+    <LiquentProvider locale="de">
+      <Input aria-label="Name" defaultValue="x" clearable />
+    </LiquentProvider>,
+  );
+  expect(screen.getByRole("button", { name: "Löschen" })).toBeTruthy();
+  unmount();
+  render(
+    <LiquentProvider locale="ru">
+      <Stepper aria-label="Количество" />
+    </LiquentProvider>,
+  );
+  expect(screen.getByRole("button", { name: "Увеличить" })).toBeTruthy();
+});
+
 test("Combobox finds a Persian item typed on an Arabic keyboard", () => {
   render(<Combobox aria-label="شهر" items={[{ value: "کرمان" }, { value: "یزد" }]} />);
   const field = screen.getByRole("combobox", { name: "شهر" });

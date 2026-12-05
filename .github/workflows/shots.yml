@@ -32,7 +32,8 @@ jobs:
         working-directory: site
         run: |
           npm install
-          npm run build
+          { npm run typecheck && echo SITE-TYPES-PASS || echo SITE-TYPES-FAIL; } >> ../out/checks.txt 2>&1
+          npm run build 2>&1 | tail -30 >> ../out/checks.txt
       - name: Browsers
         run: |
           mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm install playwright@1

@@ -2,13 +2,20 @@
 
 ## Unreleased
 
+### Languages
+
+- `LiquentProvider` speaks German (`locale="de"`) and Russian (`locale="ru"`) too.
+- Search (`foldText`) matches German and Russian however they're typed: Latin accents, ß as ss, ё as е.
+
 ### Segmented control, iOS 27
 
+- Its lifted lens bends the track and the page behind it as the tab bar's does: the track looks thinner through it, the page shows along its top and bottom, and its end curves in from the rim. In Safari and on iPhone too, over a marked picture. `--lq-segment-backdrop-bend` and `--lq-segment-backdrop-dispersion` tune it.
 - On a light page it looks as iOS 27.2's does in Music and Photos: clear glass, the selected segment a grey pill (`--lq-segment-thumb`), and while held a whitened track (`--lq-segment-held`) under a clear lens with a hairline and a shadow. Set `--lq-segment-track` and `--lq-segment-thumb` for the classic grey track and white thumb.
 - Its lens bends the labels as iOS 27's does: no larger, but what crosses the rim is drawn out along it into a soft dark smear, split into colours. `--lq-segment-bend` and `--lq-segment-dispersion` tune it.
 
 ### Tab bar
 
+- The lifted lens cuts away the labels under it, so a label it passes over is no longer seen twice, once as it is and once magnified in the lens.
 - In Safari, and every browser on iPhone, the held lens now bends the bar and the picture behind it as in Chrome: the bar looks thinner through it, the picture shows along its top and bottom, and the bar's end curves in from its rim. Over a marked picture (`data-liquent-backdrop`), where the bar draws its whole face, the lens draws the bend itself with WebGL; over anything else it keeps its fill.
 - On a dark page the bar is darker at rest and lighter while held, and the selected tab's well is darker, as in iOS 27.2's Music: 29, 47 and 12 over black.
 - With Reduce Motion the bar no longer grows while held.
