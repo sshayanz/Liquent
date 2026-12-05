@@ -10,7 +10,7 @@ export { ContextMenu, type ContextMenuProps } from "./context-menu";
 export { Dialog, type DialogProps } from "./dialog";
 export { Glass, type GlassProps } from "./glass";
 export { Input, type InputProps } from "./input";
-export { LiquentProvider, useLabels, type Labels, type LiquentProviderProps, type Locale } from "./locale";
+export { LiquentProvider, useLabels, type GlassTint, type Labels, type LiquentProviderProps, type Locale } from "./locale";
 export { Menu, type MenuEntry, type MenuItem, type MenuProps } from "./menu";
 export { Modal, ModalAction, ModalBody, ModalClose, ModalFooter, ModalHeader, ModalTitle, type ModalProps } from "./modal";
 export { Progress, type ProgressProps } from "./progress";

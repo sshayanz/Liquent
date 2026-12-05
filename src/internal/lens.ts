@@ -77,6 +77,12 @@ export interface LensOptions {
   /** Softens what the rim bends, as iOS's tab bar lens does, by a Gaussian blur of this deviation in px. */
   blur?: number;
   /**
+   * Whether that blur runs across only, left and right: enough to smooth
+   * the steps a browser leaves along a nearly level edge it bends, which it
+   * draws a whole pixel at a time, without softening the edge itself.
+   */
+  blurAcross?: boolean;
+  /**
    * Bends as light does through a rounded bezel `depth` wide, at most
    * `maxDepth` px: straight in from the rim, most at the very edge, by
    * Snell's law over a squircle's slope
@@ -86,6 +92,16 @@ export interface LensOptions {
   bezel?: boolean;
   /** The most `depth` comes to, in px, when it's a share of the lens. */
   maxDepth?: number;
+  /**
+   * Bends straight in from the rim and round its corners, as `bezel` does
+   * (out to it, with a negative strength), by `pull[i]` of the full strength
+   * at `at[i]` in from the rim, between them in proportion: each a share of
+   * the lens's shorter side, as is the strength (which, as for any lens
+   * here, is twice the furthest it pulls). As iOS 27's lifted tab bar lens
+   * bends the bar behind it, measured from its screenshots. `depth`, `dome`
+   * and `splay` aren't used.
+   */
+  band?: { at: readonly number[]; pull: readonly number[] };
   /**
    * Whether the light on the rim comes and goes with how far the lens bends
    * (its `amount`), as a lens that lifts off glass and settles back into it,
@@ -295,6 +311,24 @@ interface Pull {
   amount: number;
 }
 
+// Points the pull straight out through the nearest rim, a rim with corners
+// `round` px round: across or up and down along the sides, and round each
+// corner. A squarer corner it turns as that corner's curve does, drawn
+// through the point: late, and then quickly, and as smoothly.
+function along(x: number, y: number, halfWidth: number, halfHeight: number, round: number, exponent: number, pull: Pull): void {
+  const qx = Math.abs(x) - halfWidth + round;
+  const qy = Math.abs(y) - halfHeight + round;
+  if (qx > 0 && qy > 0) {
+    const most = Math.max(qx, qy);
+    const towardsX = exponent === 2 ? qx : (qx / most) ** (exponent - 1);
+    const towardsY = exponent === 2 ? qy : (qy / most) ** (exponent - 1);
+    const length = Math.hypot(towardsX, towardsY);
+    pull.x = (Math.sign(x) * towardsX) / length;
+    pull.y = (Math.sign(y) * towardsY) / length;
+  } else if (qx > qy) pull.x = Math.sign(x);
+  else pull.y = Math.sign(y);
+}
+
 // A lens's pull at each point from its centre. Outside the lens, `edge` is
 // all that's set.
 function puller(shape: Shape, options: LensOptions): (x: number, y: number, pull: Pull) => void {
@@ -304,6 +338,25 @@ function puller(shape: Shape, options: LensOptions): (x: number, y: number, pull
   const exponent = shape.exponent ?? 2;
   const depth = depthOf(shape, options);
 
+  if (options.band) {
+    const { at, pull: share } = options.band;
+    const shorter = Math.min(shape.width, shape.height);
+    const last = at.length - 1;
+    return (x, y, pull) => {
+      pull.edge = distance(x, y, halfWidth, halfHeight, radius, exponent);
+      pull.x = pull.y = pull.amount = 0;
+      if (pull.edge >= 0) return;
+      along(x, y, halfWidth, halfHeight, radius, exponent, pull);
+      const t = -pull.edge / shorter;
+      if (t >= at[last]!) pull.amount = share[last]!;
+      else {
+        let k = 0;
+        while (at[k + 1]! <= t) k++;
+        pull.amount = share[k]! + ((share[k + 1]! - share[k]!) * (t - at[k]!)) / (at[k + 1]! - at[k]!);
+      }
+    };
+  }
+
   if (options.bezel) {
     // The way in from the rim, turned smoothly round each corner: that of a
     // rim whose corners are at least as round as the bezel is wide.
@@ -312,19 +365,7 @@ function puller(shape: Shape, options: LensOptions): (x: number, y: number, pull
       pull.edge = distance(x, y, halfWidth, halfHeight, radius, exponent);
       pull.x = pull.y = pull.amount = 0;
       if (pull.edge >= 0 || depth <= 0 || -pull.edge >= depth) return;
-      const qx = Math.abs(x) - halfWidth + round;
-      const qy = Math.abs(y) - halfHeight + round;
-      if (qx > 0 && qy > 0) {
-        // Round a squarer corner it turns as that corner's curve does, drawn
-        // through the point: late, and then quickly, and as smoothly.
-        const most = Math.max(qx, qy);
-        const towardsX = exponent === 2 ? qx : (qx / most) ** (exponent - 1);
-        const towardsY = exponent === 2 ? qy : (qy / most) ** (exponent - 1);
-        const length = Math.hypot(towardsX, towardsY);
-        pull.x = (Math.sign(x) * towardsX) / length;
-        pull.y = (Math.sign(y) * towardsY) / length;
-      } else if (qx > qy) pull.x = Math.sign(x);
-      else pull.y = Math.sign(y);
+      along(x, y, halfWidth, halfHeight, round, exponent, pull);
       pull.amount = bezel(-pull.edge / depth);
     };
   }
@@ -530,6 +571,8 @@ interface Part {
   rays: [SVGElement, SVGElement][];
   /** The blur over what the rim bends, if any, sized in place(). */
   soften?: SVGElement;
+  /** Whether that blur runs across only. */
+  across?: boolean;
   /** Sets the light on the rim to this share of its strength, if the filter lights it. */
   light?: (share: number) => void;
 }
@@ -607,6 +650,8 @@ interface Bend {
   shine: number;
   ink?: Ink;
   blur?: number;
+  /** Whether the blur runs across only (see LensOptions.blurAcross). */
+  across?: boolean;
 }
 
 // A filter that leaves the content as it is but for each lens's rim, where
@@ -633,7 +678,7 @@ function graph(lenses: Bend[], box: boolean, standIn: boolean): Graph {
   }
 
   const single = lenses.length === 1;
-  const parts = lenses.map(({ maps, shine, blur, ink }, k): Part => {
+  const parts = lenses.map(({ maps, shine, blur, ink, across: level }, k): Part => {
     // What's merged across lenses keeps a plain name when there's one lens.
     const merged = (name: string) => (single ? name : `${name}-${k}`);
     const image = (href: string, result: string) => svg("feImage", { href, preserveAspectRatio: "none", result });
@@ -716,7 +761,7 @@ function graph(lenses: Bend[], box: boolean, standIn: boolean): Graph {
     }
     // Where the map covers, the bent content, split by the map's own alpha.
     filter.append(svg("feComposite", { in: lit, in2: merged("raw"), operator: "in", result: merged("inside") }));
-    return { boxed, rays, soften, light };
+    return { boxed, rays, soften, across: level, light };
   });
   if (!single) {
     for (const name of ["raw", "inside", ...(standIn ? ["shape"] : [])]) {
@@ -765,7 +810,9 @@ function place(graph: Graph, placed: Placed[], across: number, down: number, box
     });
     // A blur of nothing is a tiny one: some browsers draw nothing at all for 0.
     const blur = Math.max(lens.blur, 0.01);
-    part.soften?.setAttribute("stdDeviation", box ? `${blur / across} ${blur / down}` : String(blur));
+    // Across only, where asked, as a blur of nothing up and down.
+    const up = part.across ? 0 : 1;
+    part.soften?.setAttribute("stdDeviation", box ? `${blur / across} ${Math.max(up * blur, 0.01) / down}` : `${blur} ${Math.max(up * blur, 0.01)}`);
     part.light?.(lens.light ?? 1);
     const rect = box
       ? { x: lens.x / across, y: lens.y / down, width: lens.width / across, height: lens.height / down }
@@ -783,6 +830,8 @@ interface Fit {
   shine: number;
   ink?: Ink;
   blur: number;
+  /** Whether the blur runs across only. */
+  across?: boolean;
   /** How far the rim reaches, in px, for the glass at its own size. */
   reach: number;
   dispersion: number;
@@ -883,7 +932,9 @@ function fit(glass: HTMLElement, options: LensOptions, sized: HTMLElement = glas
   const blur = bends ? (options.blur ?? 0) : 0;
   // The page's shine is negative on a light page.
   const ink: Ink | undefined = options.ink ? (page < 0 ? "light" : "dark") : undefined;
-  return maps ? { maps, key: `${key}|${shine}|${ink}`, shine, ink, blur, reach, dispersion, width, height } : null;
+  return maps
+    ? { maps, key: `${key}|${shine}|${ink}`, shine, ink, blur, across: options.blurAcross, reach, dispersion, width, height }
+    : null;
 }
 
 /** Glass that moves over content of its own. */
@@ -996,14 +1047,16 @@ function render(surface: Surface): void {
   for (const member of shown) {
     if (!member.replaces) continue;
     content.style.visibility = "visible";
-    // What's replaced keeps everything but the lens's shape.
-    const { x, y, width, height } = member.placed!;
-    const behind = member.replaces.getBoundingClientRect();
-    const unit = from.width / across || 1;
-    mask(member.replaces, {
+    // What's replaced keeps everything but the lens's shape, in its own
+    // pixels: the content may be drawn larger than it (see Segments).
+    const { replaces } = member;
+    const at = member.glass.getBoundingClientRect();
+    const behind = replaces.getBoundingClientRect();
+    const unit = behind.width / (replaces.offsetWidth || behind.width) || 1;
+    mask(replaces, {
       image: `url("${member.fit!.maps.shape}"), linear-gradient(#000, #000)`,
-      position: `${x + (from.left - behind.left) / unit}px ${y + (from.top - behind.top) / unit}px, 0 0`,
-      size: `${width}px ${height}px, 100% 100%`,
+      position: `${(at.left - behind.left) / unit}px ${(at.top - behind.top) / unit}px, 0 0`,
+      size: `${at.width / unit}px ${at.height / unit}px, 100% 100%`,
     });
   }
 }
@@ -1323,7 +1376,7 @@ export function createBackdropLens(glass: HTMLElement, options: LensOptions): Ba
       if (!fitted) return;
       if (fitted.key !== key) {
         built?.filter.remove();
-        built = graph([{ maps: fitted.maps, shine: 0, blur: fitted.blur }], false, false);
+        built = graph([{ maps: fitted.maps, shine: 0, blur: fitted.blur, across: fitted.across }], false, false);
         container().append(built.filter);
         key = fitted.key;
       }

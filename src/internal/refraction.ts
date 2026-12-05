@@ -187,6 +187,77 @@ export function alongRimMap(
   return { columns, rows, data };
 }
 
+// The halo on iOS 27's lifted tab bar lens on a dark page, measured at 3x in
+// Music (iOS 27.2): along its top and bottom only, a line just inside its
+// edge about a px wide, a greenish white about 35 % bright, and inside that
+// a dim warm glow, red most, that's gone 3 px in. Its light is a fifth
+// brighter along the bottom. Drawn for the lens at rest, which a hold
+// enlarges by about 1.3; as light, with its colours premultiplied.
+const HALO_LINE = [0.32, 0.4, 0.31] as const;
+const HALO_GLOW = [0.15, 0.055, 0.03] as const;
+
+/** iOS 27's halo on a lifted lens, at `density` pixels to the px: see HALO_LINE. */
+export function haloRimMap(
+  { width, height, radius, exponent = 2 }: Shape,
+  density: number,
+): { columns: number; rows: number; data: Uint8ClampedArray } {
+  const columns = Math.max(1, Math.round(width * density));
+  const rows = Math.max(1, Math.round(height * density));
+  const data = new Uint8ClampedArray(columns * rows * 4);
+  const halfWidth = width / 2;
+  const halfHeight = height / 2;
+  const corner = clamp(radius, 0, Math.min(halfWidth, halfHeight));
+  const half = 0.5 / density;
+  const reach = 4;
+  const at: Edge = { distance: 0, x: 0, y: 0 };
+  for (let row = 0; row < rows; row++) {
+    const y = ((row + 0.5) / rows) * height - halfHeight;
+    if (halfHeight - Math.abs(y) > reach + 1) continue;
+    for (let column = 0; column < columns; column++) {
+      const x = ((column + 0.5) / columns) * width - halfWidth;
+      edgeOf(x, y, halfWidth, halfHeight, corner, exponent, at);
+      const depth = -at.distance;
+      if (depth < -half || depth > reach) continue;
+      // Lit as the edge lies flat: most along the top and bottom, none up the ends.
+      const lit = at.y ** 2 * (y > 0 ? 1.2 : 1) * clamp((depth + half) * density, 0, 1);
+      if (lit <= 0) continue;
+      const inside = Math.max(0, depth);
+      const line = Math.exp(-(((inside - 0.4) / 0.38) ** 2));
+      // The glow comes in past the line, and fades.
+      const glow = clamp((inside - 0.55) / 0.35, 0, 1) * Math.exp(-Math.max(0, inside - 0.9) / 0.7);
+      const light = [0, 1, 2].map((channel) => lit * (HALO_LINE[channel]! * line + HALO_GLOW[channel]! * glow));
+      const alpha = Math.min(1, Math.max(...light));
+      if (alpha <= 0) continue;
+      const i = (row * columns + column) * 4;
+      for (let channel = 0; channel < 3; channel++) data[i + channel] = Math.round((255 * light[channel]!) / alpha);
+      data[i + 3] = Math.round(255 * alpha);
+    }
+  }
+  return { columns, rows, data };
+}
+
+const halos = new Map<string, string>();
+
+/** iOS 27's halo for a lifted lens of this shape, as a data URL: drawn once, and kept for the next lens of that shape. */
+export function haloPicture(shape: Shape, density: number): string | undefined {
+  const key = [shape.width, shape.height, shape.radius, shape.exponent ?? 2, density].join("|");
+  let url = halos.get(key);
+  if (!url) {
+    const { columns, rows, data } = haloRimMap(shape, density);
+    const canvas = document.createElement("canvas");
+    canvas.width = columns;
+    canvas.height = rows;
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    if (!context) return;
+    const image = context.createImageData(columns, rows);
+    image.data.set(data);
+    context.putImageData(image, 0, 0);
+    url = canvas.toDataURL();
+    halos.set(key, url);
+  }
+  return url;
+}
+
 const rims = new Map<string, string>();
 let palette: CanvasRenderingContext2D | null | undefined;
 
@@ -1203,7 +1274,11 @@ function fitSelection(element: HTMLElement, filtered: boolean): void {
   const { filter, rim, brightRim } = selectionLens(shape);
   if (filtered && flat(element)) element.style.removeProperty("--lq-filter");
   else if (filtered) element.style.setProperty("--lq-filter", filter);
-  element.style.setProperty("--lq-rim", rim);
+  // A lens lit along its top and bottom (--lq-rim-lit: along), as iOS 27's
+  // tab bar lens is on a dark page: its halo there, and none up its ends.
+  const along = getComputedStyle(element).getPropertyValue("--lq-rim-lit").trim() === "along";
+  const lit = along ? haloPicture(shape, Math.min(devicePixelRatio || 1, 2)) : undefined;
+  element.style.setProperty("--lq-rim", lit ? `url("${lit}")` : rim);
   element.style.setProperty("--lq-rim-bright", brightRim);
 }
 

@@ -12,7 +12,9 @@
   --lq-tab-selection: var(--lq-selection);
   --lq-tab-well: transparent;
   --lq-tab-vivid: #000 8%;
+  --lq-tab-lit: #fff 8%;
   --lq-lens: rgb(0 0 0 / 0.03);
+  --lq-lens-outline: rgb(0 0 0 / 0.16);
   --lq-lens-drop: rgb(0 0 0 / 0.11);
   --lq-segment-track: rgb(118 118 128 / 0.12);
   --lq-segment-thumb: rgb(255 255 255);
@@ -94,7 +96,9 @@
   --lq-tab-selection: transparent;
   --lq-tab-well: rgb(0 0 0 / 0.25);
   --lq-tab-vivid: #fff 18%;
+  --lq-tab-lit: #fff 12%;
   --lq-lens: rgb(255 255 255 / 0.055);
+  --lq-lens-outline: rgb(0 0 0 / 0.72);
   --lq-lens-drop: transparent;
   --lq-segment-track: transparent;
   --lq-segment-thumb: rgb(235 235 245 / 0.3);
@@ -148,7 +152,9 @@
     --lq-tab-selection: transparent;
     --lq-tab-well: rgb(0 0 0 / 0.25);
     --lq-tab-vivid: #fff 18%;
+    --lq-tab-lit: #fff 12%;
     --lq-lens: rgb(255 255 255 / 0.055);
+    --lq-lens-outline: rgb(0 0 0 / 0.72);
     --lq-lens-drop: transparent;
     --lq-segment-track: transparent;
     --lq-segment-thumb: rgb(235 235 245 / 0.3);
@@ -204,6 +210,20 @@
   box-shadow:
     inset 0 0 0 0.5px var(--lq-edge),
     0 1px 3px var(--lq-drop);
+}
+
+/* How see-through all glass is, as iOS 26 and 27's Liquid Glass setting
+   (Settings › Display & Brightness › Liquid Glass) sets it: --lq-glass-tint
+   from 0, clear, through 0.5, iOS's default and what Liquent is measured
+   against, to 1, tinted. Measured over the same photo in iOS 27.2, the glass
+   lays 37 %, 52 % and 70 % of its colour over what's behind it at those
+   three, so its fill's alpha is scaled by 0.68 to 1.32. A browser without
+   relative colours keeps the default. */
+@supports (color: rgb(from red r g b / alpha)) {
+  .lq-glass {
+    --lq-veil: calc(1 + (var(--lq-glass-tint, 0.5) - 0.5) * 0.64);
+    background-color: rgb(from var(--lq-glass) r g b / min(1, calc(alpha * var(--lq-veil))));
+  }
 }
 
 /* Glass that paints its rim (see refraction.ts) draws its edge line there,
@@ -279,6 +299,12 @@
 .lq-glass[data-variant="clear"] {
   --lq-blur: 0.5px;
   background-color: var(--lq-glass-clear);
+}
+
+@supports (color: rgb(from red r g b / alpha)) {
+  .lq-glass[data-variant="clear"] {
+    background-color: rgb(from var(--lq-glass-clear) r g b / min(1, calc(alpha * var(--lq-veil))));
+  }
 }
 
 /* Tinted, the glass takes the colour and still shows what's behind it. */
@@ -516,6 +542,11 @@
   --lq-thumb-inset: 0px;
   --lq-lens-grow-x: 27px;
   --lq-lens-grow-y: 20px;
+  /* Held, iOS 27's tab bar grows about 4 % (350 to 362 pt across), and
+     draws what's under its lens 1.2 times larger (measured in Music, iOS
+     27.2). */
+  --lq-press-grow: 1.04;
+  --lq-lens-magnify: 1.2;
   position: relative;
   display: inline-flex;
   padding: var(--lq-tab-inset);
@@ -560,8 +591,8 @@
   border-radius: inherit;
   background: radial-gradient(
     circle 260px at var(--lq-x, 20%) 50%,
-    rgb(255 255 255 / 0.09),
-    rgb(255 255 255 / 0.045) 60%,
+    rgb(255 255 255 / 0.04),
+    rgb(255 255 255 / 0.02) 60%,
     transparent
   );
   opacity: 0;
@@ -662,8 +693,8 @@
    others in full colour and the selected one in --lq-tab-selected. */
 .lq-tab-bar[data-icons] {
   --lq-tab-width: 72px;
-  --lq-tab-height: 52px;
-  --lq-lens-grow-x: 24px;
+  --lq-tab-height: 54px;
+  --lq-lens-grow-x: 26px;
   --lq-lens-grow-y: 16px;
   --lq-tab-selected: color-mix(in srgb, var(--lq-fill), var(--lq-tab-vivid));
 }
@@ -672,7 +703,7 @@
   flex-direction: column;
   gap: 1px;
   font-size: 10px;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .lq-tab-bar[data-icons] .lq-tab {
@@ -835,9 +866,14 @@
   visibility: hidden;
 }
 
-/* The lens's copy of the labels lies over the well as it comes and goes. */
+/* The lens's copy of the labels lies over the well as it comes and goes,
+   lit: on a dark bar iOS draws what's under the lens in a lighter accent
+   (--lq-tab-lit). Off a layer of its own, so a browser draws it afresh at
+   the size the lens magnifies it to, not blurred up from its own. */
 .lq-tab-bar .lq-tab-lensed {
   z-index: 2;
+  color: color-mix(in srgb, var(--lq-tab-selected, var(--lq-foreground)), var(--lq-tab-lit));
+  will-change: auto;
 }
 
 .lq-tab-lens[data-pressed]::after {
@@ -863,6 +899,28 @@
   background: var(--lq-rim, none) 0 0 / 100% 100%;
 }
 
+/* Lifted, iOS 27's tab bar lens is edged by a hairline, dark on a dark page
+   and grey on a light one, kept a hairline against its stretch, as its
+   shadow is. On a dark page its light, a halo, lies along its top and
+   bottom only, and none up its round ends, where the hairline alone edges
+   it (measured in Music, iOS 27.2; see haloRimMap). --lq-tab-rim-shine
+   brightens or dims it. */
+.lq-tab-bar .lq-tab-lens {
+  --lq-rim-lit: along;
+}
+
+.lq-tab-bar .lq-tab-lens.lq-glass {
+  box-shadow:
+    0 0 0 calc(0.66px / var(--lq-lift-y, 1))
+      color-mix(in srgb, var(--lq-lens-outline) calc(var(--lq-lift, 0) * 100%), transparent),
+    0 calc(7px / var(--lq-lift-y, 1)) calc(11px / var(--lq-lift-y, 1))
+      color-mix(in srgb, var(--lq-lens-drop) calc(var(--lq-lift, 0) * 100%), transparent);
+}
+
+.lq-tab-bar:not([data-light]) .lq-tab-rim {
+  opacity: calc(var(--lq-lift, 0) * var(--lq-tab-rim-shine, 1));
+}
+
 /* On a light page (data-light), where a faint lens is lost against light
    glass, the lifted lens stands out as iOS 26.1's does: it drops under the
    labels and bends the bar's glass and the page behind it, where the browser
@@ -872,14 +930,23 @@
   background-image: var(--lq-rim-bright, var(--lq-rim, none));
 }
 
-.lq-segmented[data-refracting][data-light] .lq-tab-lens.lq-glass,
-.lq-tab-bar[data-under][data-light] .lq-tab-lens.lq-glass {
+.lq-segmented[data-refracting][data-light] .lq-tab-lens.lq-glass {
   z-index: 0;
 }
 
-.lq-tab-bar[data-under][data-light] .lq-tab-lens.lq-glass {
+/* A tab bar's lens bends what's behind it on any page, as iOS 27's does,
+   once it has dropped under the labels. Through it the bar looks thinner
+   and the page shows above and below it (see BACKDROP in segments.tsx).
+   It needs no fill then: what it shows is the bar itself. */
+.lq-tab-bar[data-under] .lq-tab-lens.lq-glass {
+  z-index: 0;
   -webkit-backdrop-filter: var(--lq-filter, none);
   backdrop-filter: var(--lq-filter, none);
+}
+
+.lq-tab-bar[data-bends] .lq-tab-lens.lq-glass,
+.lq-tab-bar[data-bends][data-lifted] .lq-tab-lens.lq-glass {
+  background-color: transparent;
 }
 
 /* A segmented control's bend is one strength, so it's the rim that holds it:
@@ -924,6 +991,10 @@
   --lq-thumb-inset: 2px;
   --lq-lens-grow-x: 24px;
   --lq-lens-grow-y: 16px;
+  /* Held, the whole control grows (8 to 9 % in iOS 27.2's Photos); its lens
+     draws the labels at their own size. */
+  --lq-press-grow: 1.08;
+  --lq-lens-magnify: 1;
   --lq-tab-selected: var(--lq-segment-label);
   position: relative;
   display: inline-flex;

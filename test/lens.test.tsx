@@ -480,3 +480,24 @@ test("the light on a lens's rim lifts with it where it's asked to, and stands at
     content.remove();
   }
 });
+
+test("a band lens pulls straight out through its rim, by nothing at the rim and most a little way in, round its ends too", () => {
+  const light = { angle: 0, glow: 0, spread: 0, glowPower: 1, edge: 0, edgeWidth: 1, edgePower: 1 };
+  const band = { at: [0, 0.05, 0.1, 0.2], pull: [0, 1, 1, 0] };
+  const map = lensMap({ width: 116, height: 73, radius: 36.5 }, { strength: -0.1, dispersion: 0, band, depth: 0, dome: 0, splay: 1 }, light, 1);
+  const { columns, rows } = map;
+  const grey = (data: Uint8ClampedArray, x: number, y: number) => data[(y * columns + x) * 4]!;
+  const middle = Math.floor(columns / 2);
+  const centre = Math.floor(rows / 2);
+  // Along the top: none at the rim, most from 5 to 10 % of the height in, none past 20 %.
+  expect(Math.abs(grey(map.down, middle, 0) - 128)).toBeLessThan(25);
+  expect(grey(map.down, middle, 5)).toBeGreaterThan(240);
+  expect(grey(map.down, middle, 20)).toBe(128);
+  expect(grey(map.across, middle, 5)).toBe(128);
+  // Mirrored along the bottom.
+  expect(grey(map.down, middle, rows - 6)).toBeLessThan(15);
+  // Round each end it pulls straight out across, not up or down.
+  expect(grey(map.across, 5, centre)).toBeGreaterThan(240);
+  expect(grey(map.across, columns - 6, centre)).toBeLessThan(15);
+  expect(Math.abs(grey(map.down, 5, centre) - 128)).toBeLessThan(3);
+});

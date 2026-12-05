@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.2.0 (2026-12-05)
+
+### Tab bar and segmented control, closer to iOS 27.2
+
+- What's under a tab bar's lifted lens is drawn 1.2× larger (`--lq-lens-magnify`), in a lighter accent on a dark bar (`--lq-tab-lit`).
+- Held, a tab bar grows 4 % and a segmented control 8 % (`--lq-press-grow`). The growth uses the `scale` property, so your own `transform` on the bar is kept. A drag still follows the finger exactly while the bar grows.
+- A tap lifts the lens fully and carries it to the new tab before it settles, as iOS does, instead of sliding the resting capsule.
+- The lifted lens bends the bar and page behind it on light and dark pages, as iOS 27's does, fitted to iOS 27.2's screenshots by least squares:
+  - Through the lens the bar looks about a tenth thinner.
+  - The bar's edge runs straight across the lens's middle and curves smoothly down from where the rim crosses it.
+  - The page shows as bands along the lens's top and bottom, tapering to a point at each end.
+  - Over the end of the bar, the bar's end is drawn in from the rim.
+  - The bar's edge is fringed blue on the band's side.
+  - Nothing is drawn from past the lens, so no colour stripes appear at its rim.
+  - A slight blur, across only, smooths the steps Chrome leaves along a bent edge, without softening the edge (`blurAcross`).
+  - `--lq-tab-backdrop-bend` and `--lq-tab-backdrop-dispersion` tune it.
+- The lens's edge, as iOS's:
+  - a dark hairline round it (`--lq-lens-outline`);
+  - on a dark page, a halo along its top and bottom only: a greenish line with a warm glow inside, brighter along the bottom (`--lq-tab-rim-shine`);
+  - no light up its round ends;
+  - no fill of its own.
+- Lens size and growth matched to Music:
+  - the bar grows 4 % while held;
+  - the lens is 26 px wider and 16 px taller than its tab;
+  - a tab bar with icons is 62 px tall (`--lq-tab-height: 54px`);
+  - labels under icons are semibold.
+
+### Clear to tinted glass
+
+- `--lq-glass-tint` sets how see-through all glass is, as iOS's Liquid Glass setting does: `0` clear, `0.5` iOS's default (and Liquent's look so far), `1` tinted. The levels are measured from iOS 27.2 over the same photo.
+- `<LiquentProvider glass="clear" | "tinted" | number>` sets it for everything inside, without adding anything to your layout.
+
 ## 0.1.0 (2026-12-04)
 
 First release of Liquent.

@@ -89,3 +89,15 @@ test("Combobox finds a Persian item typed on an Arabic keyboard", () => {
   fireEvent.change(field, { target: { value: "كرمان" } });
   expect(screen.queryAllByRole("option").map((option) => option.textContent)).toEqual(["کرمان"]);
 });
+
+test("LiquentProvider sets how see-through the glass inside is, and lays nothing out to do it", () => {
+  const { container, rerender } = render(<LiquentProvider glass="clear"><span id="in" /></LiquentProvider>);
+  const box = container.querySelector<HTMLElement>("[data-liquent-glass]")!;
+  expect(box.style.display).toBe("contents");
+  expect(box.style.getPropertyValue("--lq-glass-tint")).toBe("0");
+  rerender(<LiquentProvider glass={2}><span id="in" /></LiquentProvider>);
+  expect(container.querySelector<HTMLElement>("[data-liquent-glass]")!.style.getPropertyValue("--lq-glass-tint")).toBe("1");
+  rerender(<LiquentProvider><span id="in" /></LiquentProvider>);
+  expect(container.querySelector("[data-liquent-glass]")).toBeNull();
+  expect(container.querySelector("#in")).not.toBeNull();
+});

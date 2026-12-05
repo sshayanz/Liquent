@@ -129,8 +129,19 @@ export default function Root({ children }) {
 
 The provider sets the words components carry on their own: the clear button's name, the search placeholder, the empty-list message. Anything you pass as a prop still wins.
 
+### Clear or tinted
+
+Like iOS's Liquid Glass setting, you choose how see-through the glass is:
+
+```tsx
+<LiquentProvider glass="clear">…</LiquentProvider>   // "clear", "tinted", or 0 to 1
+```
+
+Or set `--lq-glass-tint` in CSS: `0` is clear, `0.5` is iOS's default, `1` is tinted.
+
 ## Thoughtful details.
 
+- **The iOS 27 tab bar, measured.** Hold a tab and the lens lifts and magnifies what's under it. The bar behind it bends thinner, with iOS's curve, bands and halo, all fitted to iOS 27.2 screenshots.
 - **Forms, natively.** `Switch` and `SegmentedControl` take a `name` and submit with a plain `<form>`.
 - **Search that understands Persian.** `Combobox` matches «ي» and «ی», «ك» and «ک», half-spaces, and Persian, Arabic or Latin digits. `foldText` is exported for your server.
 - **True colour.** Resting glass adds no colour fringe, and on wide-gamut screens Display P3 photos stay vivid behind it.

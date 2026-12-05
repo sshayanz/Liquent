@@ -3,7 +3,7 @@ import { createRef } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import { Button, Glass, SegmentedControl } from "../src";
-import { alongRimMap, rimMap } from "../src/internal/refraction";
+import { alongRimMap, haloRimMap, rimMap } from "../src/internal/refraction";
 
 const SAFARI = "Mozilla/5.0 (Macintosh) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15";
 const CHROME = "Mozilla/5.0 (Macintosh) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36";
@@ -1100,4 +1100,29 @@ test.each([
   await Promise.resolve();
   nextFrame();
   expect(filterOf(marked())?.querySelectorAll("feImage")).toHaveLength(3);
+});
+
+test("a lifted tab bar lens's halo lies along its top and bottom, a greenish line with a warm glow inside it", () => {
+  const { columns, rows, data } = haloRimMap({ width: 90, height: 54, radius: 27 }, 2);
+  const at = (x: number, y: number) => [...data.slice((y * columns + x) * 4, (y * columns + x) * 4 + 4)];
+  const light = (x: number, y: number) => {
+    const [r = 0, g = 0, b = 0, a = 0] = at(x, y);
+    return [(r * a) / 255, (g * a) / 255, (b * a) / 255];
+  };
+  const middle = Math.floor(columns / 2);
+  // The brightest row along the top, and the glow further in.
+  let line = 0;
+  for (let y = 0; y < 6; y++) if (light(middle, y)[1]! > light(middle, line)[1]!) line = y;
+  const [r, g, b] = light(middle, line);
+  expect(g).toBeGreaterThan(r!);
+  expect(g).toBeGreaterThan(b!);
+  const [gr, gg, gb] = light(middle, line + 3);
+  expect(gr).toBeGreaterThan(gg!);
+  expect(gg).toBeGreaterThan(gb!);
+  // Brighter along the bottom, and nothing up the round ends or in the middle.
+  let bottom = 0;
+  for (let y = rows - 6; y < rows; y++) bottom = Math.max(bottom, light(middle, y)[1]!);
+  expect(bottom).toBeGreaterThan(g!);
+  expect(at(1, Math.floor(rows / 2))[3]).toBe(0);
+  expect(at(middle, Math.floor(rows / 2))[3]).toBe(0);
 });

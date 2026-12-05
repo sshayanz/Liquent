@@ -24,7 +24,7 @@ import { held } from "./hold";
 import { useLayout } from "./layout";
 import { createBackdropLens, createLens, quiet, understudy, unseen, type LensOptions } from "./lens";
 import { kindOf, refractSelection, refractsBackdrop, rehearsing, useRefraction } from "./refraction";
-import { createSpring } from "./spring";
+import { createSpring, prefersReducedMotion } from "./spring";
 
 /** One choice: a tab bar's tab, which may have an icon or a link, or a segment. */
 export interface SegmentItem {
@@ -70,6 +70,14 @@ const REST = [1024, 58.9, 676, 47.8] as const;
 // How far the lens lifts before it drops under the labels on a light page.
 const UNDER = 0.5;
 const DRAG = [2500, 94, 576, 44.2] as const;
+// The whole control grows while it's held, as iOS 27's does: fitted to a
+// segmented control's press (about 0.27 s, a pixel of overshoot).
+const GROW = [542, 28] as const;
+// A tap carries the lens, as iOS does, not the selection: it lifts in full,
+// travels lifted, and comes down once it's this near its new place, a share
+// of a slot, and this far lifted.
+const LAND = 0.3;
+const LANDS = 0.85;
 
 // Lifted, the selection is a lens over the labels, bending them at its rim
 // as iOS 26.1's tab bar lens does, measured at 3x through gradient and dot
@@ -78,8 +86,9 @@ const DRAG = [2500, 94, 576, 44.2] as const;
 // red furthest out. The split is twice iOS's 2 to 3px, and softened as far,
 // so its colours run into each other as a rainbow that's seen at a bar's own
 // size. The labels are ink (see lens.ts), so black and white labels split
-// too. No dome, no splay. The light on its rim lifts and settles with it, as
-// iOS's does: gone by the time the lens is the selection's size again.
+// too. No dome, no splay. It casts no light of its own: iOS 27's lens is lit
+// along its top and bottom only, by its rim (see .lq-tab-rim in styles.css),
+// and its light lifts and settles with it.
 // --lq-tab-bend overrides the strength, --lq-tab-dispersion the split.
 const LENS: LensOptions = {
   strength: 0.2,
@@ -90,7 +99,43 @@ const LENS: LensOptions = {
   dome: 0,
   splay: 1,
   ink: true,
-  blur: 3,
+  blur: 0.18,
+  shine: 0,
+  lightLifts: true,
+};
+
+// What a tab bar's lifted lens does to the bar and page behind it, as iOS
+// 27.2's does, fitted to its screenshots (Music, light and dark, the lens
+// over the bar's middle and either end) by least squares: the opposite of
+// what it does to the labels. It draws them smaller, straight out through the
+// nearest rim and round its ends, by nothing at the rim, rising evenly and
+// then more and more slowly, never fast enough to fold what it shows, to the
+// most 9 % of the lens's height in, and gone by 21 %. The most is 10 px at 3x, 4.8 % of its height,
+// 11 with its colours split, red furthest, as iOS's are, which fringes the
+// bar's edge blue on the band's side (the strength is twice the most, as for
+// any lens: see place in lens.ts). So through it the bar looks
+// a tenth thinner; its edge runs straight across the middle and curves
+// smoothly down from where the rim crosses it; the page shows as bands along
+// the lens's top and bottom that taper to a point at each end; and the end
+// of the bar, under the lens, is drawn in from the rim. Nothing is drawn
+// from past the rim, which a browser leaves out of a backdrop.
+// --lq-tab-backdrop-bend overrides the strength, --lq-tab-backdrop-dispersion
+// the split.
+const BACKDROP: LensOptions = {
+  strength: -0.09,
+  strengthProperty: "--lq-tab-backdrop-bend",
+  dispersion: 1,
+  dispersionProperty: "--lq-tab-backdrop-dispersion",
+  band: {
+    at: [0, 0.0092, 0.0183, 0.0275, 0.0366, 0.0458, 0.0549, 0.0641, 0.0732, 0.0915, 0.1098, 0.1282, 0.1556, 0.1831, 0.2105],
+    pull: [0, 0.155, 0.309, 0.455, 0.6, 0.727, 0.836, 0.918, 0.964, 1, 1, 0.955, 0.727, 0.364, 0],
+  },
+  depth: 0,
+  dome: 0,
+  splay: 1,
+  // Smooths the steps a browser leaves along the bar's edge as it bends it.
+  blur: 0.35,
+  blurAcross: true,
   lightLifts: true,
 };
 
@@ -128,18 +173,39 @@ function attach(
   const visual = (index: number) => (rtl ? tabs.length - 1 - index : index);
   let growX = 16;
   let growY = 12;
+  // How much larger what's under the lifted lens is drawn (--lq-lens-magnify),
+  // how much the whole control grows while held (--lq-press-grow), and the
+  // centre of the resting selection in the lens's copy of the labels.
+  let magnify = 1;
+  let press = 1;
+  let originX = 0;
+  let originY = 0;
+  // Where a tapped tab's lens is carried, lifted, before it lands.
+  let carry: number | null = null;
   let active = -1;
   let shown = false;
   let settleFrame = 0;
-  let gesture: { id: number; x: number; anchor: number; moved: boolean; box: DOMRect; scale: number; at: number } | null = null;
-  const state = { x: 0, lift: 0 };
+  let gesture: {
+    id: number;
+    x: number;
+    anchor: number;
+    moved: boolean;
+    box: DOMRect;
+    scale: number;
+    grow: number;
+    centre: number;
+    at: number;
+  } | null = null;
+  const state = { x: 0, lift: 0, grow: 1 };
   // Through the lifted lens, the labels in full colour stand in for the tint,
   // refracted; at rest the tint shows the selected label.
   const refraction = createLens(lens, lensed, options, labels);
   // On a light page the lifted lens also bends what's behind it, the bar's
   // glass and the page, with the same lens, where the browser can.
-  const backdrop = bendsBackdrop && refractsBackdrop() ? createBackdropLens(lens, options) : null;
+  const backdrop = bendsBackdrop && refractsBackdrop() ? createBackdropLens(lens, BACKDROP) : null;
   let lensing = false;
+  // Whether the lens bends what's behind it, and so needs no fill to be seen.
+  bar.toggleAttribute("data-bends", backdrop !== null);
 
   // Whether the selection is off the selected tab (data-away). Over it,
   // lifted or not, the selection draws that tab's label: the tint at rest,
@@ -157,6 +223,10 @@ function attach(
     height = lens.offsetHeight;
     growX = parseFloat(style.getPropertyValue("--lq-lens-grow-x")) || 0;
     growY = parseFloat(style.getPropertyValue("--lq-lens-grow-y")) || 0;
+    magnify = parseFloat(style.getPropertyValue("--lq-lens-magnify")) || 1;
+    press = parseFloat(style.getPropertyValue("--lq-press-grow")) || 1;
+    originX = lens.offsetLeft - lensed.offsetLeft + width / 2;
+    originY = lens.offsetTop - lensed.offsetTop + height / 2;
   };
 
   const paint = () => {
@@ -171,6 +241,20 @@ function attach(
     // The tint's row of labels sits where the labels do, against the tint's
     // scale about its centre and its inset in its slot.
     row.style.transform = `scale(${1 / sx}, ${1 / sy}) translate(${-x + (sx - 1) * (inset + width / 2)}px, ${(sy - 1) * (inset + height / 2)}px)`;
+    // What's under the lens is drawn larger as it lifts, about its centre.
+    const zoom = 1 + (magnify - 1) * clamp(lift, 0, 1);
+    if (zoom > 1.0005) {
+      lensed.style.transformOrigin = `${originX + x}px ${originY}px`;
+      lensed.style.transform = `scale(${zoom})`;
+    } else if (lensed.style.transform) {
+      lensed.style.removeProperty("transform");
+      lensed.style.removeProperty("transform-origin");
+    }
+    // A tapped tab's lens comes down once it's nearly there, and fully up.
+    if (carry !== null && Math.abs(x - carry) < slot * LAND && lift >= LANDS) {
+      carry = null;
+      if (!gesture) raise.set(0);
+    }
     if (!gesture && lift < 0.01) delete bar.dataset.refracting;
     mark();
     if (lift > 0.01 !== lensing) {
@@ -196,17 +280,25 @@ function attach(
     state.x = value;
     paint();
   });
-  const lift = createSpring(0, REST[2], REST[3], (value) => {
+  const raise = createSpring(0, REST[2], REST[3], (value) => {
     state.lift = value;
     paint();
+  });
+  // The control's growth, on its own property so it leaves the page's
+  // transform of it alone.
+  const grow = createSpring(1, GROW[0], GROW[1], (value) => {
+    state.grow = value;
+    if (Math.abs(value - 1) < 1e-4) bar.style.removeProperty("scale");
+    else bar.style.scale = String(value);
   });
 
   const move = (target: number, lifted: boolean, instant = false) => {
     const [slideStiffness, slideDamping, liftStiffness, liftDamping] = gesture ? DRAG : REST;
     x.tune(slideStiffness, slideDamping);
-    lift.tune(liftStiffness, liftDamping);
+    raise.tune(liftStiffness, liftDamping);
     x.set(target, instant);
-    lift.set(lifted ? 1 : 0, instant);
+    raise.set(lifted ? 1 : 0, instant);
+    grow.set(lifted && gesture ? press : 1, instant);
   };
 
   const settle = (instant = false) => {
@@ -217,14 +309,24 @@ function attach(
     const show = active >= 0;
     if (show) delete bar.dataset.hidden;
     else bar.dataset.hidden = "";
-    if (show) move(visual(active) * slot, false, instant || !shown);
+    if (show) {
+      const target = visual(active) * slot;
+      // Carried there lifted when a tap sent it, where things move at all.
+      const carried = carry !== null && !instant && shown && !document.hidden && !prefersReducedMotion();
+      carry = carried ? target : null;
+      move(target, carried, instant || !shown);
+    }
     shown = show;
   };
 
   // The pointer moves in the screen's pixels and the lens in the bar's own:
   // a zoomed or scaled bar's are larger or smaller.
-  const position = (event: PointerEvent) =>
-    clamp(gesture!.anchor + (event.clientX - gesture!.x) / gesture!.scale, 0, slot * (tabs.length - 1));
+  // The control grows about its centre, which stays put on the screen.
+  const position = (event: PointerEvent) => {
+    const { anchor, x, scale, grow: from, centre } = gesture!;
+    const now = (scale * state.grow) / from;
+    return clamp(anchor + (event.clientX - centre) / now - (x - centre) / scale, 0, slot * (tabs.length - 1));
+  };
 
   const light = (event: PointerEvent, box: DOMRect, scale: number) => {
     const x = (event.clientX - box.left) / scale;
@@ -266,8 +368,11 @@ function attach(
       moved: false,
       box,
       scale: bar.offsetWidth && box.width ? box.width / bar.offsetWidth : 1,
+      grow: state.grow,
+      centre: box.left + box.width / 2,
       at: performance.now(),
     };
+    carry = null;
     suppressClick = false;
     bar.dataset.lifted = "";
     bar.dataset.refracting = "";
@@ -302,6 +407,8 @@ function attach(
       // Activate taps and drags at release, before settling. Waiting for the
       // browser's click briefly sends the lens back toward the old selection.
       suppressClick = true;
+      // A tap carries the lens to its tab; a drag has already brought it.
+      carry = moved ? null : Infinity;
       // React may commit a controlled selection after the click handler. Use
       // its new value, or settle back if the consumer declines the change.
       settleFrame = requestAnimationFrame(() => {
@@ -398,17 +505,21 @@ function attach(
       // Lifted, and drawn off its tab as a drag draws it.
       const place = visual(active);
       x.set((place + (place ? -amount : amount) / 2) * slot, true);
-      lift.set(amount, true);
+      raise.set(amount, true);
     },
     destroy() {
       ready();
       cancelAnimationFrame(settleFrame);
       x.stop();
-      lift.stop();
+      raise.stop();
+      grow.stop();
+      bar.style.removeProperty("scale");
+      lensed.style.removeProperty("transform");
+      lensed.style.removeProperty("transform-origin");
       refraction.destroy();
       backdrop?.destroy();
       observer.disconnect();
-      for (const key of ["ready", "hidden", "lifted", "refracting", "lensing", "away", "light", "under"]) delete bar.dataset[key];
+      for (const key of ["ready", "hidden", "lifted", "refracting", "lensing", "away", "light", "under", "bends"]) delete bar.dataset[key];
       bar.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerEnd);

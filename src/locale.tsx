@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, type JSX, type ReactNode } from "react";
+import { createContext, useContext, useMemo, type CSSProperties, type JSX, type ReactNode } from "react";
 
 /** The words Liquent's components say on their own: names for icon-only buttons and default texts. */
 export interface Labels {
@@ -60,8 +60,20 @@ export interface LiquentProviderProps {
   locale?: Locale;
   /** Your own words for any of them, over the locale's. */
   labels?: Partial<Labels>;
+  /**
+   * How see-through the glass inside is, as iOS's Liquid Glass setting:
+   * `"clear"`, `"tinted"`, or a number from 0 (clear) to 1 (tinted). Left
+   * out, it's iOS's default, halfway, or whatever `--lq-glass-tint` the page
+   * sets.
+   */
+  glass?: GlassTint;
   children?: ReactNode;
 }
+
+/** How see-through glass is: clear, iOS's default, tinted, or a number from 0 (clear) to 1 (tinted). */
+export type GlassTint = "clear" | "default" | "tinted" | number;
+
+const TINTS = { clear: 0, default: 0.5, tinted: 1 } as const;
 
 /**
  * Sets the language of the names and texts Liquent's components carry on
@@ -69,9 +81,21 @@ export interface LiquentProviderProps {
  * text). Wrap the app once: `<LiquentProvider locale="fa">`. Text you pass in
  * props always wins.
  */
-export function LiquentProvider({ locale = "en", labels, children }: LiquentProviderProps): JSX.Element {
+export function LiquentProvider({ locale = "en", labels, glass, children }: LiquentProviderProps): JSX.Element {
   const value = useMemo(() => ({ ...LABELS[locale], ...labels }), [locale, labels]);
-  return <LabelsContext.Provider value={value}>{children}</LabelsContext.Provider>;
+  const tint = typeof glass === "number" ? Math.min(1, Math.max(0, glass)) : glass === undefined ? null : TINTS[glass];
+  return (
+    <LabelsContext.Provider value={value}>
+      {tint === null ? (
+        children
+      ) : (
+        // A box that lays nothing out, only passing the setting down.
+        <div data-liquent-glass="" style={{ display: "contents", "--lq-glass-tint": tint } as CSSProperties}>
+          {children}
+        </div>
+      )}
+    </LabelsContext.Provider>
+  );
 }
 
 /** The labels in effect here. */
