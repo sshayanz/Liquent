@@ -141,39 +141,35 @@ const BACKDROP: LensOptions = {
   lightLifts: true,
 };
 
-// A segmented control's lifted lens bends its labels as iOS 27.2's does (in
-// Music's search, light): no larger, but what crosses its rim is drawn out
-// along it into a dark smear and squeezed further in, split into colours.
-// It's iOS's one lens, the tab bar's (BACKDROP), whose bend is as wide in
-// points whatever the lens's size: a segmented control's lens is shorter, so
-// its bend reaches further into it, as a share of its height (1.8 times,
-// fitted by eye to Music's).
-// Ink, so black and white labels split too.
-// --lq-segment-bend overrides the strength.
+// A segmented control's lifted lens is iOS's one lens, the tab bar's
+// (BACKDROP), whose bend is as wide in points whatever the lens's size: a
+// segmented control's lens is shorter, so its bend of the track and page
+// behind it reaches further into it, as a share of its height (1.8 times,
+// fitted by eye to Music's in iOS 27.2).
 const SEGMENT_REACH = 1.8;
+// Over its labels it bends as the tab bar's lens bends its labels (LENS),
+// drawing what's just inside out to the rim, but gently: labels keep their
+// shape as they cross it, as iOS 27's do. Drawn smaller instead, a letter
+// crossing the round end of so short a lens was seen twice, once outside the
+// rim and once squeezed inside it, and read as a fault.
 const SEGMENT_LENS: LensOptions = {
-  ...BACKDROP,
-  strength: BACKDROP.strength * SEGMENT_REACH,
+  ...LENS,
+  strength: 0.06,
   strengthProperty: "--lq-segment-bend",
+  dispersion: 1,
   dispersionProperty: "--lq-segment-dispersion",
-  band: { at: BACKDROP.band!.at.map((at) => at * SEGMENT_REACH), pull: BACKDROP.band!.pull },
-  // Softened all round, as iOS softens what its lens smears.
-  blur: 0.6,
-  blurAcross: false,
-  ink: true,
-  shine: 0,
 };
 
 // A segmented control's lifted lens bends its track and the page behind it
 // as the tab bar's does: iOS's one lens again, its bend as wide in points, so
-// reaching as much further into the shorter lens as its labels' does.
+// reaching further into the shorter lens.
 // --lq-segment-backdrop-bend overrides the strength.
 const SEGMENT_BACKDROP: LensOptions = {
   ...BACKDROP,
   strength: BACKDROP.strength * SEGMENT_REACH,
   strengthProperty: "--lq-segment-backdrop-bend",
   dispersionProperty: "--lq-segment-backdrop-dispersion",
-  band: SEGMENT_LENS.band,
+  band: { at: BACKDROP.band!.at.map((at) => at * SEGMENT_REACH), pull: BACKDROP.band!.pull },
 };
 
 // WebKit (Safari, and every browser on iOS) can't filter what's behind the
@@ -294,6 +290,10 @@ function attach(
     padding = parseFloat(style.paddingLeft) || 0;
     slot = (bar.clientWidth - padding - (parseFloat(style.paddingRight) || 0)) / tabs.length;
     inset = parseFloat(style.getPropertyValue("--lq-thumb-inset")) || 0;
+    // A control stretched wider than its tabs' own width (--lq-tab-width)
+    // has wider slots: the selection, the lens and their copies of the
+    // labels take the slot's width from here (--lq-slot), so they fit it.
+    bar.style.setProperty("--lq-slot", `${slot}px`);
     width = slot - 2 * inset;
     height = lens.offsetHeight;
     growX = parseFloat(style.getPropertyValue("--lq-lens-grow-x")) || 0;
@@ -608,6 +608,7 @@ function attach(
       backdrop?.destroy();
       observer.disconnect();
       for (const key of ["ready", "hidden", "lifted", "refracting", "lensing", "away", "light", "under", "bends"]) delete bar.dataset[key];
+      bar.style.removeProperty("--lq-slot");
       bar.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerEnd);

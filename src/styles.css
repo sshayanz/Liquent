@@ -669,7 +669,7 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: var(--lq-tab-width);
+  width: var(--lq-slot, var(--lq-tab-width));
   height: var(--lq-tab-height);
   font: inherit;
   font-size: 14px;
@@ -758,11 +758,11 @@
   position: absolute;
   top: calc(var(--lq-tab-inset) + var(--lq-thumb-inset));
   left: calc(var(--lq-tab-inset) + var(--lq-thumb-inset));
-  width: calc(var(--lq-tab-width) - 2 * var(--lq-thumb-inset));
+  width: calc(var(--lq-slot, var(--lq-tab-width)) - 2 * var(--lq-thumb-inset));
   height: calc(var(--lq-tab-height) - 2 * var(--lq-thumb-inset));
   border-radius: calc(var(--lq-tab-height) / 2 - var(--lq-thumb-inset));
   pointer-events: none;
-  transform: translateX(calc(var(--lq-tab-width) * var(--lq-place, var(--lq-index, 0))));
+  transform: translateX(calc(var(--lq-slot, var(--lq-tab-width)) * var(--lq-place, var(--lq-index, 0))));
   transition: opacity 140ms ease;
   will-change: transform;
 }
@@ -778,7 +778,7 @@
   display: flex;
   height: var(--lq-tab-height);
   margin: calc(var(--lq-thumb-inset) * -1) 0 0 calc(var(--lq-thumb-inset) * -1);
-  transform: translateX(calc(var(--lq-tab-width) * var(--lq-place, var(--lq-index, 0)) * -1));
+  transform: translateX(calc(var(--lq-slot, var(--lq-tab-width)) * var(--lq-place, var(--lq-index, 0)) * -1));
   transform-origin: 0 0;
   will-change: transform;
 }
@@ -801,7 +801,7 @@
 
 :is(.lq-tab-bar, .lq-segmented):dir(rtl) .lq-tab-row {
   flex: none;
-  width: calc(var(--lq-tab-width) * var(--lq-tabs));
+  width: calc(var(--lq-slot, var(--lq-tab-width)) * var(--lq-tabs));
 }
 
 :is(.lq-tab-bar, .lq-segmented):dir(rtl) :is(.lq-tab, .lq-tab-copy) {
@@ -823,7 +823,7 @@
 
   :is(.lq-tab-bar, .lq-segmented):is([dir="rtl"], [dir="rtl"] *) .lq-tab-row {
     flex: none;
-    width: calc(var(--lq-tab-width) * var(--lq-tabs));
+    width: calc(var(--lq-slot, var(--lq-tab-width)) * var(--lq-tabs));
   }
 
   :is(.lq-tab-bar, .lq-segmented):is([dir="rtl"], [dir="rtl"] *) :is(.lq-tab, .lq-tab-copy) {
@@ -4571,4 +4571,17 @@ button.lq-sheet-handle:focus-visible {
 .lq-badge[data-variant="filled"] {
   color: #fff;
   background: var(--lq-badge-tint, var(--lq-fill));
+}
+
+/* An icon that points along the text, as a back or forward arrow, is
+   mirrored right to left, as iOS mirrors its directional symbols. Mark it
+   with data-lq-mirror. */
+:dir(rtl) [data-lq-mirror] {
+  scale: -1 1;
+}
+
+@supports not selector(:dir(rtl)) {
+  :is([dir="rtl"], [dir="rtl"] *) [data-lq-mirror] {
+    scale: -1 1;
+  }
 }
