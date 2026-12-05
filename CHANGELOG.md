@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### New components
+
+- **Popover**: a card of glass that grows out of its trigger, as iOS's does, and opens on the side with room.
+- **Tooltip**: macOS's help tag, a few words in a capsule of glass, for the pointer and the keyboard but not a touch.
+- **Toast** (`toast()` and `Toaster`): a glass banner that drops in from the top, as an iOS notification does, with an optional action; a push up dismisses it, and the pointer on it holds it.
+- **PageControl**: iOS's page dots on a capsule of glass; the arrow keys run the way the text does.
+- **Badge**: a count or a word in a frosted or filled capsule.
+
+### Right to left
+
+- The switch is mirrored, as iOS's is: on is its left end, and a drag runs that way.
+
 ### Languages
 
 - `LiquentProvider` speaks German (`locale="de"`) and Russian (`locale="ru"`) too.

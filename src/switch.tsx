@@ -165,8 +165,18 @@ export const Switch: ForwardRefExoticComponent<SwitchProps & RefAttributes<HTMLB
     color.paint();
     lift.paint();
 
-    let gesture: { id: number; x: number; y: number; from: number; moved: boolean; at: number; box: DOMRect; scale: number } | null =
-      null;
+    let gesture: {
+      id: number;
+      x: number;
+      y: number;
+      from: number;
+      moved: boolean;
+      at: number;
+      box: DOMRect;
+      scale: number;
+      /** 1, or -1 right to left, where the switch is mirrored and on is its left end. */
+      way: number;
+    } | null = null;
     let ignoreClick = false;
     // The first lift is readied ahead of the first press: drawn glass by a
     // lift too small to see, a filter's on a copy (see rehearse).
@@ -206,6 +216,7 @@ export const Switch: ForwardRefExoticComponent<SwitchProps & RefAttributes<HTMLB
         // The pointer moves in the screen's pixels and the thumb in the
         // switch's own: a zoomed or scaled switch's are larger or smaller.
         scale: el.offsetWidth && box.width ? box.width / el.offsetWidth : 1,
+        way: getComputedStyle(el).direction === "rtl" ? -1 : 1,
       };
       el.setPointerCapture(event.pointerId);
       lift.set(1);
@@ -213,7 +224,7 @@ export const Switch: ForwardRefExoticComponent<SwitchProps & RefAttributes<HTMLB
 
     const move = (event: PointerEvent) => {
       if (event.pointerId !== gesture?.id) return;
-      const dx = (event.clientX - gesture.x) / gesture.scale;
+      const dx = ((event.clientX - gesture.x) / gesture.scale) * gesture.way;
       const dy = Math.abs(event.clientY - gesture.y);
       // A quick vertical swipe is a scroll; once held, the switch keeps it.
       if (!held(gesture.at, gesture.moved) && dy > 10 && dy > Math.abs(dx) + 4) {
@@ -231,8 +242,8 @@ export const Switch: ForwardRefExoticComponent<SwitchProps & RefAttributes<HTMLB
     const up = (event: PointerEvent) => {
       if (event.pointerId !== gesture?.id) return;
       ignoreClick = true;
-      const { from, x, moved, box, scale } = gesture;
-      const value = from + (event.clientX - x) / scale / latest.current.travel;
+      const { from, x, moved, box, scale, way } = gesture;
+      const value = from + ((event.clientX - x) / scale / latest.current.travel) * way;
       // A drag lands where it's let go; a tap only counts on the switch.
       const near = event.clientY >= box.top - 24 && event.clientY <= box.bottom + 24;
       settle(moved ? value > 0.5 : near ? !latest.current.checked : undefined);

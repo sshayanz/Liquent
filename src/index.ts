@@ -3,6 +3,7 @@ import css from "./styles.css?inline";
 
 insertStyles(css);
 
+export { Badge, type BadgeProps } from "./badge";
 export { Button, type ButtonProps } from "./button";
 export { Checkbox, type CheckboxProps } from "./checkbox";
 export { Combobox, foldText, type ComboboxItem, type ComboboxProps } from "./combobox";
@@ -13,6 +14,8 @@ export { Input, type InputProps } from "./input";
 export { LiquentProvider, useLabels, type GlassTint, type Labels, type LiquentProviderProps, type Locale } from "./locale";
 export { Menu, type MenuEntry, type MenuItem, type MenuProps } from "./menu";
 export { Modal, ModalAction, ModalBody, ModalClose, ModalFooter, ModalHeader, ModalTitle, type ModalProps } from "./modal";
+export { PageControl, type PageControlProps } from "./page-control";
+export { Popover, type PopoverProps } from "./popover";
 export { Progress, type ProgressProps } from "./progress";
 export { Spinner, type SpinnerProps } from "./spinner";
 export { RadioGroup, type RadioGroupItem, type RadioGroupProps } from "./radio-group";
@@ -61,4 +64,6 @@ export { Slider, type SliderProps } from "./slider";
 export { Stepper, type StepperProps } from "./stepper";
 export { Switch, type SwitchProps } from "./switch";
 export { TabBar, type TabBarItem, type TabBarProps } from "./tab-bar";
+export { dismissToast, toast, Toaster, type ToasterProps, type ToastOptions } from "./toast";
+export { Tooltip, type TooltipProps } from "./tooltip";
 export { Toolbar, ToolbarTitle, type ToolbarEntry, type ToolbarItem, type ToolbarProps, type ToolbarTitleProps } from "./toolbar";

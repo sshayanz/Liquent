@@ -12,7 +12,7 @@ const runs = [
   ["webkit", webkit, devices["iPhone 15 Pro"]],
 ];
 const targets = [
-  ["tab", "/", ".preview-stage .lq-tab-bar", 1, 1.6],
+  ["tab", "/docs/components/tab-bar", ".preview-stage .lq-tab-bar", 1, 1.6],
   ["seg", "/docs/components/segmented-control", ".preview-stage .lq-segmented", 1, 1.7],
 ];
 

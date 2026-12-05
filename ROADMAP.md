@@ -26,16 +26,24 @@ What Liquent already has and these don't:
 - right-to-left support and Persian search;
 - form support and Display P3.
 
-## Known weaknesses (audit of 0.2.0)
+## Known weaknesses
 
-Fixed since 0.2.0: Reduce Motion growth, the dark tab bar's rest and held colours, and the segmented control's iOS 27 look and lens.
+Fixed since 0.2.0:
 
-1. **Safari and Firefox:** the bend behind the tab bar lens (bands, curve, end of the bar) is drawn only in Chromium. Elsewhere the lens falls back to a plain clear lens. It needs a WebGL path, as resting glass has, so Safari on iPhone shows it too.
+- Reduce Motion growth, the dark tab bar's rest and held colours, and the segmented control's iOS 27 look and lens.
+- **Safari and every browser on iPhone** now bend what's behind a tab bar's or segmented control's lifted lens, drawn with WebGL over a marked picture, matched to Chromium's filter by screenshots of both (`.github/workflows/shots.yml`).
+- The segmented control's lens bends its track and the page as the tab bar's does.
+- A label the lifted lens passes over is no longer seen twice.
+- The switch is mirrored right to left, as iOS's is.
+- The docs site is live at liquent.billx.ir, in English, Persian, Russian and German.
+
+Still open:
+
+1. **Over plain page content in Safari** the lens can't bend what's behind it, since a page can't read its own pixels there; it keeps a fill instead. Only a marked picture is bent.
 2. **Segmented control's smear:** what crosses its lens's rim is smeared a little narrower and lighter than iOS's. Its dark look isn't measured yet.
 3. **Light page bands:** iOS greys the bands a little toward the bar's edge, and Liquent doesn't yet.
-4. **No screenshot tests in CI:** fidelity to iOS can slip unnoticed. The harness used for these measurements should run in CI against stored iOS references.
+4. **Screenshot tests against iOS:** CI compares Chromium with WebKit, not yet with stored iOS references.
 5. **Performance on phones:** each frame of a drag rebuilds the label lens's filter. It needs measuring on a mid-range Android phone and an iPhone.
-6. **The site isn't live yet** at liquent.billx.ir (Cloudflare Pages, to be set up).
 
 ## Next (0.3)
 
@@ -72,7 +80,7 @@ Fixed since 0.2.0: Reduce Motion growth, the dark tab bar's rest and held colour
 
 - [ ] A comparison page: the same scene in Liquent and in each library above, with frame time and bundle size.
 - [ ] Every component page with a light and a dark demo, an RTL demo, and its measured iOS numbers.
-- [ ] Deploy to liquent.billx.ir.
+- [x] Deploy to liquent.billx.ir.
 
 ## Performance budget
 

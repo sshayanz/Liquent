@@ -22,6 +22,8 @@ export interface Labels {
   search: string;
   /** What a `Combobox` shows when nothing matches. */
   noResults: string;
+  /** A `PageControl`'s dot: `{page}` and `{count}` stand for its number and how many there are. */
+  page: string;
 }
 
 export type Locale = "en" | "fa" | "de" | "ru";
@@ -38,6 +40,7 @@ const LABELS: Record<Locale, Labels> = {
     resize: "Resize",
     search: "Search",
     noResults: "No results",
+    page: "Page {page} of {count}",
   },
   fa: {
     clear: "پاک کردن",
@@ -50,6 +53,7 @@ const LABELS: Record<Locale, Labels> = {
     resize: "تغییر اندازه",
     search: "جستجو",
     noResults: "نتیجه‌ای پیدا نشد",
+    page: "صفحه‌ی {page} از {count}",
   },
   // As macOS and iOS word them in German.
   de: {
@@ -63,6 +67,7 @@ const LABELS: Record<Locale, Labels> = {
     resize: "Größe ändern",
     search: "Suchen",
     noResults: "Keine Ergebnisse",
+    page: "Seite {page} von {count}",
   },
   // As macOS and iOS word them in Russian.
   ru: {
@@ -76,6 +81,7 @@ const LABELS: Record<Locale, Labels> = {
     resize: "Изменить размер",
     search: "Поиск",
     noResults: "Нет результатов",
+    page: "Страница {page} из {count}",
   },
 };
 
