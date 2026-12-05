@@ -25,7 +25,7 @@ import { useLayout } from "./layout";
 import { createDrawnLens, drawsLens } from "./drawn";
 import { createBackdropLens, createLens, quiet, understudy, unseen, type LensOptions } from "./lens";
 import { drawsWhole } from "./optics";
-import { findBackdrop, kindOf, refractSelection, refractsBackdrop, rehearsing, useRefraction } from "./refraction";
+import { findBackdrop, glassBetween, kindOf, refractSelection, refractsBackdrop, rehearsing, useRefraction } from "./refraction";
 import { createSpring, prefersReducedMotion } from "./spring";
 
 /** One choice: a tab bar's tab, which may have an icon or a link, or a segment. */
@@ -193,9 +193,10 @@ function drawnBackdrop(bar: HTMLElement, lens: HTMLElement, glass: HTMLElement, 
       if (amount > 0 && !drawn) {
         const behind = findBackdrop(glass);
         if (behind !== over) drop();
-        if (behind && drawsWhole(behind)) {
+        const between = behind ? glassBetween(bar, behind) : null;
+        if (behind && between && drawsWhole(behind)) {
           over = behind;
-          drawn = createDrawnLens(lens, behind, options, () => [glass]);
+          drawn = createDrawnLens(lens, behind, options, () => [...between, glass]);
           bar.setAttribute("data-bends", "");
         }
       }

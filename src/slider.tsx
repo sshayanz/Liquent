@@ -14,7 +14,7 @@ import { cx } from "./internal/cx";
 import { useLayout } from "./internal/layout";
 import { createLens, quiet, understudy, unseen, type Lens, type LensOptions } from "./internal/lens";
 import { createOpticLens, drawsGlass, drawsWhole, type Optic } from "./internal/optics";
-import { findBackdrop, kindOf, onBackdropChange, rehearsing, type Rehearsal } from "./internal/refraction";
+import { findBackdrop, glassBetween, kindOf, onBackdropChange, rehearsing, type Rehearsal } from "./internal/refraction";
 import { createSpring } from "./internal/spring";
 
 export interface SliderProps
@@ -61,7 +61,12 @@ interface Parts {
 function lensOf({ thumb, bed, magnified, track, fill }: Parts, behind: ReturnType<typeof findBackdrop>): Lens {
   const filtered = () => createLens(thumb, magnified, LENS, bed);
   if (!drawsGlass()) return filtered();
-  return createOpticLens(thumb, behind && drawsWhole(behind) ? behind : null, LENS, {
+  // On glass, as a panel over the picture, what's behind the thumb is that
+  // glass's face, not the picture: drawn from the bare picture, the thumb
+  // would show a hole through the panel. It then draws its track alone, and
+  // the panel shows through it as it is.
+  const over = behind && drawsWhole(behind) && glassBetween(thumb, behind)?.length === 0 ? behind : null;
+  return createOpticLens(thumb, over, LENS, {
     layers: () => [track, fill],
     replaces: bed,
     tune: OPTIC,

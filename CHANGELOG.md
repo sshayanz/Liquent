@@ -22,6 +22,7 @@
 ### Segmented control, iOS 27
 
 - Its lifted lens bends the track and the page behind it as the tab bar's does: the track looks thinner through it, the page shows along its top and bottom, and its end curves in from the rim. In Safari and on iPhone too, over a marked picture. `--lq-segment-backdrop-bend` and `--lq-segment-backdrop-dispersion` tune it.
+- On a panel of glass over a picture (the first page's opening), its lifted lens in Safari and on iPhone drew the bare picture, as if the panel weren't there, and read as a hole cut through it. It now draws the panel's face too, as the page shows it. A slider's lifted thumb on such a panel no longer draws the bare picture either.
 - On a light page it looks as iOS 27.2's does in Music and Photos: clear glass, the selected segment a grey pill (`--lq-segment-thumb`), and while held a whitened track (`--lq-segment-held`) under a clear lens with a hairline and a shadow. Set `--lq-segment-track` and `--lq-segment-thumb` for the classic grey track and white thumb.
 - Its lens bends the labels as iOS 27's does: no larger, but what crosses the rim is drawn out along it into a soft dark smear, split into colours. `--lq-segment-bend` and `--lq-segment-dispersion` tune it.
 

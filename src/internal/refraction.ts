@@ -700,6 +700,25 @@ export function findBackdrop(element: HTMLElement): HTMLElement | null {
   return null;
 }
 
+/**
+ * The glass between `element` and the marked content behind it, as a panel a
+ * control sits on: outermost first, as the page stacks them. A lens that
+ * draws the content itself must draw each one's face over it too, or what it
+ * shows is the bare content, which through the lens reads as a hole cut
+ * through the panel. Glass that hasn't drawn its face (frosted by the
+ * browser, as glass too large to bend is) can't be drawn: with any such,
+ * it's null, and the lens must not draw the content at all.
+ */
+export function glassBetween(element: HTMLElement, behind: HTMLElement): HTMLElement[] | null {
+  const found: HTMLElement[] = [];
+  for (let node = element.parentElement; node && !node.contains(behind); node = node.parentElement) {
+    if (!node.classList.contains("lq-glass")) continue;
+    if (!node.querySelector(":scope > .lq-drawn > canvas")) return null;
+    found.unshift(node);
+  }
+  return found;
+}
+
 // Content can scroll out from under glass that stays, a bar fixed over a
 // page and a picture going by, and either can be moved from under the other
 // by the page's layout, which tells no one. Glass over marked content, or

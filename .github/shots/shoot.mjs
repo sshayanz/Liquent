@@ -1,5 +1,6 @@
 // Screenshots of glass held, in Chromium and in WebKit as an iPhone has it:
-// the first page's tab bar and the segmented control's page.
+// the first page's tab bar, the segmented control's page, and the first
+// page's segmented control and slider on their panel of glass.
 import { chromium, webkit, devices } from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 
@@ -12,14 +13,16 @@ const runs = [
   ["webkit", webkit, devices["iPhone 15 Pro"]],
 ];
 const targets = [
-  ["tab", "/docs/components/tab-bar", ".preview-stage .lq-tab-bar", 1, 1.6],
-  ["seg", "/docs/components/segmented-control", ".preview-stage .lq-segmented", 1, 1.7],
+  ["tab", "/docs/components/tab-bar", ".preview-stage .lq-tab-bar", 1, 1.6, ".preview-stage"],
+  ["seg", "/docs/components/segmented-control", ".preview-stage .lq-segmented", 1, 1.7, ".preview-stage"],
+  // On a panel of glass: the lens must show the panel, not the bare picture.
+  ["hero-seg", "/", ".hero-panel .lq-segmented", 0, 1.7, ".hero-panel"],
 ];
 
 for (const [name, type, device] of runs) {
   const browser = await type.launch();
   const logs = [];
-  for (const [target, path, selector, index, far] of targets) {
+  for (const [target, path, selector, index, far, stage] of targets) {
     const page = await browser.newPage({ ...device, hasTouch: false, isMobile: false, viewport: { width: 400, height: 860 }, deviceScaleFactor: 3 });
     page.on("console", (m) => logs.push(`${target} ${m.type()}: ${m.text()}`));
     page.on("pageerror", (e) => logs.push(`${target} error: ${e.message}`));
@@ -28,7 +31,7 @@ for (const [name, type, device] of runs) {
     const bar = page.locator(selector).first();
     await bar.scrollIntoViewIfNeeded();
     await page.waitForTimeout(800);
-    const preview = page.locator(".preview-stage").first();
+    const preview = page.locator(stage).first();
     await preview.screenshot({ path: `${out}/${name}-${target}-rest.png` });
     const box = await bar.locator(".lq-tab").nth(index).boundingBox();
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
