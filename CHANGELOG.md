@@ -1,14 +1,23 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 (2026-12-05)
 
 ### New components
 
+- **List** and **ListItem**: iOS's inset grouped list, as in Settings. A heading and a note, hairlines that start where the text does, an icon on a tinted square, a value at the row's end, and a chevron, a check or a control of its own. A row with `href` is a link, with `onClick` a button.
+- **NavigationBar**: iOS's bar at the top of a page. Buttons at its ends, and a large title under it that becomes the bar's own title as it scrolls up under it. The bar is clear over the top of the page and turns to glass once anything is under it.
+- **Card**, with **CardHeader**, **CardTitle**, **CardDescription** and **CardFooter**: a card of glass with a widget's corners and iOS's widget sizes (`size="small" | "medium" | "large"`). With `interactive` it answers a press.
+- **Gauge**: SwiftUI's gauge. An open ring with the value in it, or a bar with a dot, whose tint can be a gradient. Read as a meter.
+- **Disclosure**: SwiftUI's DisclosureGroup. A row whose chevron turns down as what's under it grows into place; closed, what's under it can't be reached.
 - **Popover**: a card of glass that grows out of its trigger, as iOS's does, and opens on the side with room.
 - **Tooltip**: macOS's help tag, a few words in a capsule of glass, for the pointer and the keyboard but not a touch.
 - **Toast** (`toast()` and `Toaster`): a glass banner that drops in from the top, as an iOS notification does, with an optional action; a push up dismisses it, and the pointer on it holds it.
 - **PageControl**: iOS's page dots on a capsule of glass; the arrow keys run the way the text does.
 - **Badge**: a count or a word in a frosted or filled capsule.
+
+### Site
+
+- The docs moved to [liquent.cc.cd](https://liquent.cc.cd).
 
 ### Right to left
 
@@ -22,7 +31,8 @@
 ### Segmented control, iOS 27
 
 - Its lifted lens bends the track and the page behind it as the tab bar's does: the track looks thinner through it, the page shows along its top and bottom, and its end curves in from the rim. In Safari and on iPhone too, over a marked picture. `--lq-segment-backdrop-bend` and `--lq-segment-backdrop-dispersion` tune it.
-- On a panel of glass over a picture (the first page's opening), its lifted lens in Safari and on iPhone drew the bare picture, as if the panel weren't there, and read as a hole cut through it. It now draws the panel's face too, as the page shows it. A slider's lifted thumb on such a panel no longer draws the bare picture either.
+- On a panel of glass over a picture (the first page's opening), its lifted lens in Safari and on iPhone drew the bare picture, as if the panel weren't there, which read as a hole cut through it. There it now keeps its clear fill. A slider's lifted thumb on such a panel no longer draws the bare picture either.
+- In Safari the lens no longer bends in the page from past its rim, which drew the track as a thin pill inside it. It looks as it does in Chrome.
 - On a light page it looks as iOS 27.2's does in Music and Photos: clear glass, the selected segment a grey pill (`--lq-segment-thumb`), and while held a whitened track (`--lq-segment-held`) under a clear lens with a hairline and a shadow. Set `--lq-segment-track` and `--lq-segment-thumb` for the classic grey track and white thumb.
 - Its lens bends the labels as iOS 27's does: no larger, but what crosses the rim is drawn out along it into a soft dark smear, split into colours. `--lq-segment-bend` and `--lq-segment-dispersion` tune it.
 
