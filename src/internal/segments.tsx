@@ -170,6 +170,10 @@ const SEGMENT_BACKDROP: LensOptions = {
   strengthProperty: "--lq-segment-backdrop-bend",
   dispersionProperty: "--lq-segment-backdrop-dispersion",
   band: { at: BACKDROP.band!.at.map((at) => at * SEGMENT_REACH), pull: BACKDROP.band!.pull },
+  // So short a lens, bending its track in from past its rim, drew the track
+  // as a thin pill inside it in Safari, which read as a fault. It shows what's
+  // under it only, as Chromium's filter does.
+  rimmed: true,
 };
 
 // WebKit (Safari, and every browser on iOS) can't filter what's behind the
@@ -190,7 +194,11 @@ function drawnBackdrop(bar: HTMLElement, lens: HTMLElement, glass: HTMLElement, 
   };
   return {
     update(amount: number) {
-      if (amount > 0 && !drawn) {
+      // On a panel of glass the bar is glass on glass (data-within), a faint
+      // layer on the panel, which a drawing of it can't match closely enough:
+      // where the drawn bend faded into the lens's clear middle, it showed a
+      // darker ring, a pill inside the lens. There the lens keeps its fill.
+      if (amount > 0 && !drawn && !glass.hasAttribute("data-within")) {
         const behind = findBackdrop(glass);
         if (behind !== over) drop();
         const between = behind ? glassBetween(bar, behind) : null;

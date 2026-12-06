@@ -83,6 +83,13 @@ export interface LensOptions {
    */
   blurAcross?: boolean;
   /**
+   * Drawn (see drawn.ts), whether it shows nothing from past its rim, as a
+   * browser's filter of a backdrop can't: what's bent in from beyond it is
+   * the colour at the rim. So Safari's drawing of it looks as Chromium's
+   * filter does.
+   */
+  rimmed?: boolean;
+  /**
    * Bends as light does through a rounded bezel `depth` wide, at most
    * `maxDepth` px: straight in from the rim, most at the very edge, by
    * Snell's law over a squircle's slope

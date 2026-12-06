@@ -893,18 +893,28 @@ function shadows(pen: CanvasRenderingContext2D, style: CSSStyleDeclaration, box:
   }
 }
 
-// Glass that draws its whole face (see optics.ts), painted as it's seen: its
-// shadows, its face, and its rim and light over that. Glass that doesn't is
-// left out.
+// Glass painted as it's seen: its shadows, its face, and its rim and light
+// over that. Its face is the one it draws (see optics.ts), or, for glass on
+// glass (data-within), which draws none and is a faint layer of colour over
+// the glass under it, that colour, in its shape. Other glass is left out.
 function paintGlass(pen: CanvasRenderingContext2D, glass: HTMLElement): void {
   const face = glass.querySelector<HTMLCanvasElement>(":scope > .lq-drawn > canvas");
-  if (!face?.width) return;
+  const layered = !face?.width && glass.hasAttribute("data-within");
+  if (!face?.width && !layered) return;
+  const style = getComputedStyle(glass);
   const outer = glass.getBoundingClientRect();
   // The page may scale the glass, as a bar grows while held: its shadows with it.
-  shadows(pen, getComputedStyle(glass), outer, glass.offsetWidth ? outer.width / glass.offsetWidth : 1);
-  const box = face.getBoundingClientRect();
-  pen.drawImage(face, box.x, box.y, box.width, box.height);
-  const whole = glass.getBoundingClientRect();
+  const scale = glass.offsetWidth ? outer.width / glass.offsetWidth : 1;
+  shadows(pen, style, outer, scale);
+  if (face?.width) {
+    const box = face.getBoundingClientRect();
+    pen.drawImage(face, box.x, box.y, box.width, box.height);
+  } else if (!transparent(style.backgroundColor)) {
+    pen.fillStyle = style.backgroundColor;
+    rounded(pen, outer, Math.min((parseFloat(style.borderTopLeftRadius) || 0) * scale, outer.width / 2, outer.height / 2));
+    pen.fill();
+  }
+  const whole = outer;
   const rim = rimOf(glass);
   if (rim) pen.drawImage(rim, whole.x, whole.y, whole.width, whole.height);
   // The light it casts on itself, held or pressed, over its whole box.
@@ -1019,7 +1029,7 @@ export function createDrawnLens(
       const pulled = (reach * scale * amount) / 2;
       const frost = blur * scale * (behind ? amount : 1);
       // A lens that bends outwards, as a tab bar's over its bar, pulls from as far.
-      const margin = Math.ceil(Math.abs(pulled) * (1 + 0.2 * dispersion)) + 1;
+      const margin = options.rimmed ? 1 : Math.ceil(Math.abs(pulled) * (1 + 0.2 * dispersion)) + 1;
       const finished = getComputedStyle(glass);
       // What's behind is shown as it is: the glass's own frost and tint are already in it.
       const tint = behind ? "transparent" : finished.backgroundColor;
@@ -1031,7 +1041,7 @@ export function createDrawnLens(
       for (const back of backs) {
         const box = back.getBoundingClientRect();
         const face = back.querySelector<HTMLCanvasElement>(":scope > .lq-drawn > canvas");
-        backed += `|${box.x.toFixed(2)},${box.y.toFixed(2)},${box.width.toFixed(2)},${box.height.toFixed(2)},${face?.width ?? 0},${face?.height ?? 0},${rimOf(back)?.src.length ?? 0},${lit(back)}`;
+        backed += `|${box.x.toFixed(2)},${box.y.toFixed(2)},${box.width.toFixed(2)},${box.height.toFixed(2)},${face?.width ?? 0},${face?.height ?? 0},${face?.width ? "" : getComputedStyle(back).backgroundColor},${rimOf(back)?.src.length ?? 0},${lit(back)}`;
       }
       const key = [
         (at.x - from.x).toFixed(2),
