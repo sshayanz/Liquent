@@ -88,12 +88,13 @@ Right to left is part of the design, not an afterthought. Tab bars, segmented co
 
 | Category | Components |
 | :-- | :-- |
-| **Surfaces** | `Glass` · `Sheet` · `Dialog` · `Modal` · `ScrollArea` |
-| **Navigation** | `TabBar` · `Toolbar` · `Sidebar` · `SegmentedControl` |
+| **Surfaces** | `Glass` · `Card` · `Sheet` · `Dialog` · `Modal` · `Popover` · `ScrollArea` |
+| **Navigation** | `TabBar` · `NavigationBar` · `Toolbar` · `Sidebar` · `SegmentedControl` · `PageControl` |
+| **Lists** | `List` · `ListItem` · `Disclosure` |
 | **Actions** | `Button` · `Menu` · `ContextMenu` |
 | **Input** | `Input` · `SearchField` · `Combobox` · `Select` |
 | **Choice** | `Switch` · `Checkbox` · `RadioGroup` · `Slider` · `Stepper` |
-| **Status** | `Progress` · `Spinner` |
+| **Status** | `Progress` · `Spinner` · `Gauge` · `Badge` · `Toast` · `Tooltip` |
 
 ## Get started.
 

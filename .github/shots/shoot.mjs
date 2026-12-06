@@ -45,6 +45,17 @@ for (const [name, type, device] of runs) {
     await page.mouse.up();
     await page.close();
   }
+  // The components' own pages, at rest: each first example.
+  for (const slug of ["list", "navigation-bar", "card", "gauge", "disclosure"]) {
+    const page = await browser.newPage({ ...device, hasTouch: false, isMobile: false, viewport: { width: 420, height: 900 }, deviceScaleFactor: 2 });
+    page.on("pageerror", (e) => logs.push(`${slug} error: ${e.message}`));
+    await page.goto(`${base}/docs/components/${slug}`, { waitUntil: "networkidle" });
+    await page.waitForTimeout(1200);
+    const stage = page.locator(".preview-stage").first();
+    await stage.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
+    await stage.screenshot({ path: `${out}/${name}-page-${slug}.png` });
+  }
   writeFileSync(`${out}/${name}-log.txt`, logs.join("\n"));
   await browser.close();
 }

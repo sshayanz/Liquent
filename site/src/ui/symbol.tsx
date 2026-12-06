@@ -51,6 +51,42 @@ const SYMBOLS = {
       <path d="M9 7.500v3" />
     </>
   ),
+  // Rows with a chevron: a list.
+  rows: (
+    <>
+      <path d="M3 5h8M3 9h8M3 13h8" />
+      <path d="m13.500 7.500 1.500 1.500-1.500 1.500" />
+    </>
+  ),
+  // A bar with a large title under it: a navigation bar.
+  navbar: (
+    <>
+      <path d="M3 4h12" opacity=".5" />
+      <path d="M3 8.500h7" strokeWidth="2.200" />
+      <path d="M3 13h12M3 15.500h9" opacity=".5" />
+    </>
+  ),
+  // A widget: a card.
+  card: (
+    <>
+      <path d="M5.500 3h7a2.500 2.500 0 0 1 2.500 2.500v7a2.500 2.500 0 0 1-2.500 2.500h-7A2.500 2.500 0 0 1 3 12.500v-7A2.500 2.500 0 0 1 5.500 3z" />
+      <path d="M6 6.500h4M6 12h6" opacity=".6" />
+    </>
+  ),
+  // An open ring: a gauge.
+  ring: (
+    <>
+      <path d="M4.400 13.600A6.500 6.500 0 1 1 13.600 13.600" />
+      <path d="M9 9 11.500 6.500" />
+    </>
+  ),
+  // A chevron turned down over lines: a disclosure.
+  disclose: (
+    <>
+      <path d="m3 4.500 2 2 2-2" />
+      <path d="M9 5.500h6M5 10h10M5 13.500h8" opacity=".6" />
+    </>
+  ),
   // A globe: the site's language.
   globe: (
     <>
@@ -239,4 +275,9 @@ export const SYMBOL_OF: Record<string, SymbolName> = {
   "/docs/components/toast": "banner",
   "/docs/components/page-control": "dots",
   "/docs/components/badge": "count",
+  "/docs/components/list": "rows",
+  "/docs/components/navigation-bar": "navbar",
+  "/docs/components/card": "card",
+  "/docs/components/gauge": "ring",
+  "/docs/components/disclosure": "disclose",
 };

@@ -82,12 +82,13 @@
 
 | دسته | کامپوننت‌ها |
 | --: | --: |
-| **پنل‌ها** | <code>Glass</code> · <code>Sheet</code> · <code>Dialog</code> · <code>Modal</code> · <code>ScrollArea</code> |
-| **ناوبری** | <code>TabBar</code> · <code>Toolbar</code> · <code>Sidebar</code> · <code>SegmentedControl</code> |
+| **پنل‌ها** | <code>Glass</code> · <code>Card</code> · <code>Sheet</code> · <code>Dialog</code> · <code>Modal</code> · <code>Popover</code> · <code>ScrollArea</code> |
+| **ناوبری** | <code>TabBar</code> · <code>NavigationBar</code> · <code>Toolbar</code> · <code>Sidebar</code> · <code>SegmentedControl</code> · <code>PageControl</code> |
+| **لیست‌ها** | <code>List</code> · <code>ListItem</code> · <code>Disclosure</code> |
 | **دکمه‌ها و منوها** | <code>Button</code> · <code>Menu</code> · <code>ContextMenu</code> |
 | **ورودی** | <code>Input</code> · <code>SearchField</code> · <code>Combobox</code> · <code>Select</code> |
 | **انتخاب** | <code>Switch</code> · <code>Checkbox</code> · <code>RadioGroup</code> · <code>Slider</code> · <code>Stepper</code> |
-| **وضعیت** | <code>Progress</code> · <code>Spinner</code> |
+| **وضعیت** | <code>Progress</code> · <code>Spinner</code> · <code>Gauge</code> · <code>Badge</code> · <code>Toast</code> · <code>Tooltip</code> |
 
 ## نصب و شروع
 
