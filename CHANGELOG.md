@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1 (2026-12-05)
+
+- **Card**: what's in it keeps its height, so in one of a widget's fixed sizes its title no longer gives way to nothing.
+- **Card** and **NavigationBar**: their titles and lines keep their own margins on a page whose headings and paragraphs have margins of their own.
+
 ## 0.4.0 (2026-12-05)
 
 ### New components

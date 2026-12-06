@@ -4480,6 +4480,12 @@ button.lq-sheet-handle:focus-visible {
   overflow: hidden;
 }
 
+/* What's in a card keeps its height: in one of a widget's fixed sizes, a
+   title cut off with an ellipsis would otherwise give way first, to nothing. */
+.lq-card > * {
+  flex-shrink: 0;
+}
+
 .lq-card-header {
   display: flex;
   align-items: center;
@@ -4505,7 +4511,8 @@ button.lq-sheet-handle:focus-visible {
   gap: 1px;
 }
 
-.lq-card-title {
+/* Doubled, to win over a page's own heading and paragraph margins. */
+.lq-card-title.lq-card-title {
   margin: 0;
   overflow: hidden;
   font-size: 15px;
@@ -4515,7 +4522,7 @@ button.lq-sheet-handle:focus-visible {
   white-space: nowrap;
 }
 
-.lq-card-description {
+.lq-card-description.lq-card-description {
   margin: 0;
   color: var(--lq-muted);
   font-size: 13px;
@@ -4771,7 +4778,7 @@ button.lq-sheet-handle:focus-visible {
   justify-content: flex-end;
 }
 
-.lq-nav-bar-title {
+.lq-nav-bar-title.lq-nav-bar-title {
   margin: 0;
   overflow: hidden;
   font-size: 17px;
@@ -4796,7 +4803,7 @@ button.lq-sheet-handle:focus-visible {
   color: var(--lq-foreground);
 }
 
-.lq-nav-bar-large > h1 {
+.lq-nav-bar-large.lq-nav-bar-large > h1 {
   margin: 0;
   font-size: 34px;
   font-weight: 700;
@@ -4804,7 +4811,7 @@ button.lq-sheet-handle:focus-visible {
   letter-spacing: 0.01em;
 }
 
-.lq-nav-bar-large > p {
+.lq-nav-bar-large.lq-nav-bar-large > p {
   margin: 2px 0 0;
   color: var(--lq-muted);
   font-size: 15px;
