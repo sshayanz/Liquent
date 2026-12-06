@@ -2,7 +2,7 @@
 // its stylesheet file, a flat page with long content scrolling under a tab bar,
 // and the controls an app has. ?picture adds a marked picture behind it all;
 // ?fa lays it out in Persian, right to left.
-import { Button, LiquentProvider, Progress, SegmentedControl, Slider, Switch, TabBar } from "liquent";
+import { Button, LiquentProvider, Menu, Progress, SegmentedControl, Sheet, Slider, Switch, TabBar } from "liquent";
 import "liquent/styles.css";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -25,6 +25,7 @@ function App() {
   const [view, setView] = useState("month");
   const [on, setOn] = useState([true, false, true]);
   const [level, setLevel] = useState(40);
+  const [sheet, setSheet] = useState(false);
   return (
     <LiquentProvider locale={fa ? "fa" : "en"}>
       {picture && (
@@ -39,8 +40,16 @@ function App() {
         <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <Button aria-label="Back" icon={dot} />
           <strong>Calendar</strong>
-          <Button>Edit</Button>
+          <span style={{ display: "flex", gap: 8 }}>
+            <Menu aria-label="More" items={[{ label: "Share" }, { label: "Copy" }, "separator", { label: "Delete", destructive: true }]} />
+            <Button id="open-sheet" onClick={() => setSheet(true)}>
+              Edit
+            </Button>
+          </span>
         </header>
+        <Sheet open={sheet} onOpenChange={setSheet} title="Details">
+          <p style={{ margin: 0 }}>A sheet, as a day's details open in a calendar.</p>
+        </Sheet>
         <div id="segment">
           <SegmentedControl aria-label="View" value={view} onValueChange={setView} items={[{ value: "day", label: "Day" }, { value: "week", label: "Week" }, { value: "month", label: "Month" }, { value: "year", label: "Year" }]} />
         </div>

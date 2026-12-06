@@ -40,18 +40,19 @@ jobs:
           npx playwright install --with-deps chromium webkit
       - name: Shoot
         run: |
-          (cd site && npx vite preview --port 5199 --strictPort &) 
-          npx --yes wait-on http://localhost:5199/ -t 60000
-          cp .github/shots/shoot.mjs /tmp/pw/ && node /tmp/pw/shoot.mjs http://localhost:5199/ "$PWD/out"
+          (cd site && npx vite preview --host 127.0.0.1 --port 5199 --strictPort &) 
+          for i in $(seq 90); do curl -sf -o /dev/null http://127.0.0.1:5199/ && break; sleep 1; done; curl -sf -o /dev/null http://127.0.0.1:5199/ || { tail -80 out/checks.txt; exit 1; }
+          cp .github/shots/shoot.mjs /tmp/pw/ && node /tmp/pw/shoot.mjs http://127.0.0.1:5199/ "$PWD/out"
       - name: Measure the package as npm ships it
         run: |
           npm run build >/dev/null 2>&1 || echo "LIBRARY BUILD FAILED" >> out/checks.txt
           cp -r .github/consumer site/consumer
           (cd site && npx vite build --config consumer/vite.config.mjs) >> out/checks.txt 2>&1 || echo "CONSUMER BUILD FAILED" >> out/checks.txt
           (cd out-consumer && npx --yes serve -l 5198 -s . >/dev/null 2>&1 &)
-          npx --yes wait-on http://localhost:5198/ -t 60000
-          cp .github/consumer/measure.mjs /tmp/pw/ && node /tmp/pw/measure.mjs http://localhost:5198 "$PWD/out/measure" || echo "MEASURE FAILED" >> out/checks.txt
+          for i in $(seq 90); do curl -sf -o /dev/null http://127.0.0.1:5198/ && break; sleep 1; done; curl -sf -o /dev/null http://127.0.0.1:5198/
+          cp .github/consumer/measure.mjs /tmp/pw/ && node /tmp/pw/measure.mjs http://127.0.0.1:5198 "$PWD/out/measure" || echo "MEASURE FAILED" >> out/checks.txt
       - name: Push the shots
+        if: always()
         run: |
           cd out
           git init -q -b shots
