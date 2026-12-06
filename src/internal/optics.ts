@@ -1,5 +1,5 @@
 import { depthOf, flat, mask, outline, shapeOf, tuning, whenIdle, type Lens, type LensOptions, type Shape } from "./lens";
-import { shownIn, widen } from "./gamut";
+import { offscreen, shownIn, widen } from "./gamut";
 import { STILL_FRAMES, whenStirred } from "./stir";
 
 // Glass over a picture, a video or a canvas draws all of itself. What's
@@ -209,7 +209,13 @@ const UNIFORMS = [
 ] as const;
 
 interface Stage {
-  canvas: HTMLCanvasElement;
+  canvas: HTMLCanvasElement | OffscreenCanvas;
+  /**
+   * Whether each face drawn is handed whole to its glass's canvas, as an
+   * image bitmap: no copy, where a copy of WebGL's drawing is read back from
+   * the GPU first, which in Safari took longer than drawing it.
+   */
+  hands: boolean;
   gl: WebGL2RenderingContext;
   at: Record<(typeof UNIFORMS)[number], WebGLUniformLocation | null>;
   largest: number;
@@ -234,9 +240,10 @@ function stage(): Stage | null {
   return shared;
 }
 
+const GL = { antialias: false, depth: false, stencil: false, premultipliedAlpha: true } as const;
+
 function build(): Stage | null {
-  const canvas = document.createElement("canvas");
-  const gl = canvas.getContext?.("webgl2", { antialias: false, depth: false, stencil: false, premultipliedAlpha: true });
+  const [canvas, gl] = offscreen(GL);
   const pen = document.createElement("canvas").getContext?.("2d", { willReadFrequently: true });
   if (!gl || !pen) return null;
   widen(gl);
@@ -258,7 +265,7 @@ function build(): Stage | null {
   gl.enable(gl.SCISSOR_TEST);
   // A lost context comes back as a new stage, and every texture with it;
   // one lost again and again isn't asked for any more.
-  canvas.addEventListener(
+  (canvas as EventTarget).addEventListener(
     "webglcontextlost",
     () => {
       // One the browser took back from a hidden page says nothing of the next,
@@ -282,7 +289,8 @@ function build(): Stage | null {
   pen.drawImage(canvas, 0, 0);
   gl.deleteTexture(blank);
   const at = Object.fromEntries(UNIFORMS.map((name) => [name, gl.getUniformLocation(program, name)])) as Stage["at"];
-  return { canvas, gl, at, largest: Math.min(Number(gl.getParameter(gl.MAX_TEXTURE_SIZE)) || 4096, 8192), pen };
+  const hands = !(canvas instanceof HTMLCanvasElement);
+  return { canvas, hands, gl, at, largest: Math.min(Number(gl.getParameter(gl.MAX_TEXTURE_SIZE)) || 4096, 8192), pen };
 }
 
 /** A picture, video or canvas behind glass, as a texture. */
@@ -634,7 +642,9 @@ export function createOpticLens(glass: HTMLElement, media: Media | null, options
   layer.className = "lq-drawn";
   layer.setAttribute("aria-hidden", "true");
   const canvas = document.createElement("canvas");
-  const to = shownIn(canvas);
+  // How its face is shown, chosen as it's first drawn: handed over whole, or copied in (see Stage).
+  let shows: ImageBitmapRenderingContext | null | undefined;
+  let to: CanvasRenderingContext2D | null = null;
   layer.append(canvas);
 
   let source = media ? sources.get(media) : undefined;
@@ -671,6 +681,7 @@ export function createOpticLens(glass: HTMLElement, media: Media | null, options
   let gain = 1;
   let zoom = 1;
   let last = "";
+  let wasAt = "";
   let was = "";
   let cut = "";
   let masked = "";
@@ -747,7 +758,7 @@ export function createOpticLens(glass: HTMLElement, media: Media | null, options
       if (active) other.setActive(true);
     },
     draw(on, frame) {
-      if (!to || !shape || !style) return;
+      if (!shape || !style) return;
       // Laid out at another size, as a menu's card is while it grows, it has
       // another shape: only glass scaled as it stands keeps the one it had.
       if (glass.offsetWidth !== shape.width || glass.offsetHeight !== shape.height) {
@@ -758,7 +769,10 @@ export function createOpticLens(glass: HTMLElement, media: Media | null, options
       if (!at.width || !at.height || at.bottom < 0 || at.right < 0 || at.top > innerHeight || at.left > innerWidth) return;
       // Hidden, as it is for someone who's asked for less transparency, it isn't drawn.
       if (layer.checkVisibility?.() === false) return;
-      const density = Math.min(devicePixelRatio || 1, 2);
+      // Glass moving against what's behind it, as a page scrolls, is drawn
+      // at the page's px while it moves, a quarter of the work at twice
+      // that, and finely again the frame it stops: what moves is too quick
+      // to show the difference.
       let box = at;
       // A picture that can't be read is left out, as if there were none.
       const backing = from && !(from.barred && layers) ? from : null;
@@ -771,6 +785,10 @@ export function createOpticLens(glass: HTMLElement, media: Media | null, options
         box = placed(media, own, fit);
         if (!box.width || !box.height) return;
       }
+      const placedAt = [at.x, at.y, at.width, at.height, box.x, box.y, box.width, box.height].map((n) => n.toFixed(1)).join();
+      const moved = placedAt !== wasAt && wasAt !== "";
+      wasAt = placedAt;
+      const density = Math.min(devicePixelRatio || 1, moved ? 1 : 2);
       // React may have replaced everything in the glass.
       if (layer.parentNode !== glass) show(true);
 
@@ -837,12 +855,22 @@ export function createOpticLens(glass: HTMLElement, media: Media | null, options
       const width = Math.round(at.width * density);
       const height = Math.round(at.height * density);
       const { gl, at: set } = on;
-      // The stage is made anew to be made larger, which is slow: it's given
-      // room to spare, so that glass growing frame by frame, as a pressed
-      // one may, has it made anew once rather than every frame.
-      const roomy = (side: number) => Math.ceil((side * 1.25) / 64) * 64;
-      if (on.canvas.width < width) on.canvas.width = roomy(width);
-      if (on.canvas.height < height) on.canvas.height = roomy(height);
+      if (shows === undefined) {
+        shows = on.hands ? canvas.getContext("bitmaprenderer") : null;
+        if (!shows) to = shownIn(canvas);
+      }
+      if (shows) {
+        // Handed over, its buffer goes with it, and the next is made anew at any size: just the glass's.
+        if (on.canvas.width !== width) on.canvas.width = width;
+        if (on.canvas.height !== height) on.canvas.height = height;
+      } else {
+        // The stage is made anew to be made larger, which is slow: it's given
+        // room to spare, so that glass growing frame by frame, as a pressed
+        // one may, has it made anew once rather than every frame.
+        const roomy = (side: number) => Math.ceil((side * 1.25) / 64) * 64;
+        if (on.canvas.width < width) on.canvas.width = roomy(width);
+        if (on.canvas.height < height) on.canvas.height = roomy(height);
+      }
       // The glass may be scaled, and everything about it with it.
       const scale = (Math.min(at.width, at.height) / Math.min(shape.width, shape.height)) * density;
       const round = Math.min(Math.max(shape.radius, depth), Math.min(shape.width, shape.height) / 2);
@@ -880,12 +908,20 @@ export function createOpticLens(glass: HTMLElement, media: Media | null, options
       gl.uniform4f(set.tint, ...parse(tint));
       gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-      if (canvas.width !== width || canvas.height !== height) {
-        canvas.width = width;
-        canvas.height = height;
-      } else to.clearRect(0, 0, width, height);
-      // The stage draws from its bottom left.
-      to.drawImage(on.canvas, 0, on.canvas.height - height, width, height, 0, 0, width, height);
+      if (shows) {
+        if (canvas.width !== width || canvas.height !== height) {
+          canvas.width = width;
+          canvas.height = height;
+        }
+        shows.transferFromImageBitmap((on.canvas as OffscreenCanvas).transferToImageBitmap());
+      } else if (to) {
+        if (canvas.width !== width || canvas.height !== height) {
+          canvas.width = width;
+          canvas.height = height;
+        } else to.clearRect(0, 0, width, height);
+        // The stage draws from its bottom left.
+        to.drawImage(on.canvas, 0, on.canvas.height - height, width, height, 0, 0, width, height);
+      }
       // Only now is there a face to show in place of the glass's own frost.
       if (!glass.hasAttribute("data-drawn")) glass.setAttribute("data-drawn", "whole");
     },

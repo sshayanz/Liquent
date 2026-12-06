@@ -26,7 +26,7 @@ import { createDrawnLens, drawsLens } from "./drawn";
 import { createBackdropLens, createLens, quiet, understudy, unseen, type LensOptions } from "./lens";
 import { drawsWhole } from "./optics";
 import { findBackdrop, glassBetween, kindOf, refractSelection, refractsBackdrop, rehearsing, useRefraction } from "./refraction";
-import { createSpring, prefersReducedMotion } from "./spring";
+import { createSpring, painted, prefersReducedMotion } from "./spring";
 
 /** One choice: a tab bar's tab, which may have an icon or a link, or a segment. */
 export interface SegmentItem {
@@ -309,6 +309,8 @@ function attach(
   // twice the two land a fraction of a pixel apart and fringe each other.
   const mark = () => bar.toggleAttribute("data-away", active < 0 || Math.abs(state.x - visual(active) * slot) > 0.5);
 
+  let clipLeft = 0;
+  let clipTop = 0;
   const measure = () => {
     const style = getComputedStyle(bar);
     rtl = style.direction === "rtl";
@@ -328,6 +330,11 @@ function attach(
     radius = parseFloat(getComputedStyle(lens).borderTopLeftRadius) || height / 2;
     originX = lens.offsetLeft - lensed.offsetLeft + width / 2;
     originY = lens.offsetTop - lensed.offsetTop + height / 2;
+    // Where the lens rests among the labels: read here, as the control is
+    // fitted, not as it's painted, where reading it after the paint's
+    // writes would have the browser lay the page out again mid-frame.
+    clipLeft = lens.offsetLeft - labels.offsetLeft;
+    clipTop = lens.offsetTop - labels.offsetTop;
   };
 
   const paint = () => {
@@ -370,8 +377,8 @@ function attach(
     if (lensing) {
       const across = width * sx;
       const down = height * sy;
-      const left = lens.offsetLeft + x + (width - across) / 2 - labels.offsetLeft;
-      const top = lens.offsetTop + (height - down) / 2 - labels.offsetTop;
+      const left = clipLeft + x + (width - across) / 2;
+      const top = clipTop + (height - down) / 2;
       labels.style.clipPath = `path(evenodd, "M-9999 -9999H9999V9999H-9999Z ${capsule(left, top, across, down, Math.min(radius * sx, across / 2), Math.min(radius * sy, down / 2))}")`;
     }
     // The bend grows as the lens lifts and fades as it settles, so it never
@@ -388,13 +395,14 @@ function attach(
     backdrop?.update(under);
   };
 
+  // Both springs move the lens: it's painted once a frame for the two.
   const x = createSpring(0, REST[0], REST[1], (value) => {
     state.x = value;
-    paint();
+    painted(paint);
   });
   const raise = createSpring(0, REST[2], REST[3], (value) => {
     state.lift = value;
-    paint();
+    painted(paint);
   });
   // The control's growth, on its own property so it leaves the page's
   // transform of it alone.

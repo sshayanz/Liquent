@@ -2,7 +2,7 @@ import { useEffect, type RefObject } from "react";
 
 import { quiet, understudy, unseen } from "./lens";
 import { kindOf, rehearsing } from "./refraction";
-import { createSpring } from "./spring";
+import { createSpring, painted } from "./spring";
 
 interface Feel {
   /** How many pixels the longer side grows while pressed. */
@@ -44,7 +44,8 @@ export function usePress(ref: RefObject<HTMLElement | null>, active = true): voi
     const springs = value.map((initial, i) =>
       createSpring(initial, ...POINTER.release, (next) => {
         value[i] = next;
-        paint();
+        // Four springs, one paint a frame.
+        painted(paint);
       }),
     );
 

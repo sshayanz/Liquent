@@ -158,6 +158,26 @@ test("follows the glass as it moves, under a new filter id each time", () => {
   expect(filter.querySelector('feImage[result="across-0"]')!.getAttribute("x")).toBe(String(100 / 400));
 });
 
+test("in Chromium, follows the glass under the same filter, moved in place", () => {
+  browse(CHROME);
+  boxes = { glass: new DOMRect(40, 40, 200, 100) };
+  render(
+    <div>
+      <div data-liquent-backdrop style={{ visibility: "visible" }} />
+      <Glass data-testid="glass" />
+    </div>,
+  );
+  const first = filterOf(marked())!;
+  boxes.glass = new DOMRect(100, 40, 200, 100);
+  nextFrame();
+  const filter = filterOf(marked())!;
+  // Renamed each move, Chromium built the filter anew every frame.
+  expect(filter).toBe(first);
+  expect(filter.id).toBe(first.id);
+  // In the content's px.
+  expect(filter.querySelector('feImage[result="across-0"]')!.getAttribute("x")).toBe("100");
+});
+
 test("stops bending the content when the glass goes", () => {
   browse(CHROME);
   boxes = { glass: new DOMRect(40, 40, 200, 100) };

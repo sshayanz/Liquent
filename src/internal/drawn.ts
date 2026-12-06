@@ -1,6 +1,6 @@
 import { boxUnits, lensField, shapeOf, tuning, type Lens, type LensOptions, type Shape } from "./lens";
 import { finishOf } from "./optics";
-import { shownIn, widen } from "./gamut";
+import { offscreen, shownIn, widen } from "./gamut";
 
 // WebKit (Safari, and every browser on iOS) can't filter a backdrop with a
 // lens, and bends content with one slowly: it displaces on the CPU, about
@@ -131,7 +131,9 @@ interface Step {
 }
 
 interface Stage {
-  canvas: HTMLCanvasElement;
+  canvas: HTMLCanvasElement | OffscreenCanvas;
+  /** Whether each lens drawn is handed whole to its canvas, as an image bitmap, rather than read back and copied. */
+  hands: boolean;
   gl: WebGL2RenderingContext;
   bend: Step;
   soften: Step;
@@ -169,9 +171,8 @@ function stage(): Stage | null {
 }
 
 function build(): Stage | null {
-  const canvas = document.createElement("canvas");
+  const [canvas, gl] = offscreen({ antialias: false, depth: false, stencil: false });
   const paper = document.createElement("canvas");
-  const gl = canvas.getContext?.("webgl2", { antialias: false, depth: false, stencil: false });
   const pen = paper.getContext?.("2d");
   if (!gl || !pen) return null;
   widen(gl);
@@ -202,11 +203,11 @@ function build(): Stage | null {
   const under = texture(gl);
   const frame = gl.createFramebuffer();
   // A lost context comes back as a new stage, and each lens's field with it.
-  canvas.addEventListener("webglcontextlost", () => {
+  (canvas as EventTarget).addEventListener("webglcontextlost", () => {
     shared = undefined;
   });
   const largest = Number(gl.getParameter(gl.MAX_TEXTURE_SIZE)) || 4096;
-  return { canvas, gl, bend, soften, finish, under, largest, drawn: new Map(), frame, paper, pen };
+  return { canvas, hands: !(canvas instanceof HTMLCanvasElement), gl, bend, soften, finish, under, largest, drawn: new Map(), frame, paper, pen };
 }
 
 function texture(gl: WebGL2RenderingContext): WebGLTexture {
@@ -1046,7 +1047,9 @@ export function createDrawnLens(
   if (behind) layer.dataset.behind = "";
   layer.setAttribute("aria-hidden", "true");
   const canvas = document.createElement("canvas");
-  const to = shownIn(canvas);
+  // How it shows what's drawn, chosen as it's first drawn: handed over whole, or copied in.
+  let shows: ImageBitmapRenderingContext | null | undefined;
+  let to: CanvasRenderingContext2D | null = null;
   layer.append(canvas);
 
   let active = false;
@@ -1099,7 +1102,7 @@ export function createDrawnLens(
   const drawn: Drawn = {
     draw(frame) {
       const on = stage();
-      if (!on || !to || !shape) return;
+      if (!on || !shape) return;
       // React may have replaced everything in the glass.
       if (layer.parentNode !== glass) glass.prepend(layer);
       const at = glass.getBoundingClientRect();
@@ -1173,7 +1176,15 @@ export function createDrawnLens(
 
       const width = Math.round(at.width * density);
       const height = Math.round(at.height * density);
-      if (on.canvas.width < width || on.canvas.height < height) {
+      if (shows === undefined) {
+        shows = on.hands ? canvas.getContext("bitmaprenderer") : null;
+        if (!shows) to = shownIn(canvas);
+      }
+      if (shows) {
+        // Handed over, its buffer goes with it: the next is made at just the lens's size.
+        if (on.canvas.width !== width) on.canvas.width = width;
+        if (on.canvas.height !== height) on.canvas.height = height;
+      } else if (on.canvas.width < width || on.canvas.height < height) {
         on.canvas.width = Math.max(on.canvas.width, width);
         on.canvas.height = Math.max(on.canvas.height, height);
       }
@@ -1232,12 +1243,20 @@ export function createDrawnLens(
       gl.uniform4f(on.finish.at.tint!, ...parse(pen, tint));
       gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-      if (canvas.width !== width || canvas.height !== height) {
-        canvas.width = width;
-        canvas.height = height;
-      } else to.clearRect(0, 0, width, height);
-      // The stage draws from its bottom left.
-      to.drawImage(on.canvas, 0, on.canvas.height - height, width, height, 0, 0, width, height);
+      if (shows) {
+        if (canvas.width !== width || canvas.height !== height) {
+          canvas.width = width;
+          canvas.height = height;
+        }
+        shows.transferFromImageBitmap((on.canvas as OffscreenCanvas).transferToImageBitmap());
+      } else if (to) {
+        if (canvas.width !== width || canvas.height !== height) {
+          canvas.width = width;
+          canvas.height = height;
+        } else to.clearRect(0, 0, width, height);
+        // The stage draws from its bottom left.
+        to.drawImage(on.canvas, 0, on.canvas.height - height, width, height, 0, 0, width, height);
+      }
     },
   };
 

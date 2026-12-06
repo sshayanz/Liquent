@@ -14,7 +14,7 @@ import { held } from "./internal/hold";
 import { boxUnits, createLens, liftAhead, quiet, understudy, unseen, type LensOptions } from "./internal/lens";
 import { kindOf, rehearsing, type Rehearsal } from "./internal/refraction";
 import { createOpticLens, drawsGlass, type Optic } from "./internal/optics";
-import { createSpring, type Spring } from "./internal/spring";
+import { createSpring, painted, type Spring } from "./internal/spring";
 
 export interface SwitchProps
   extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "value" | "defaultValue" | "defaultChecked" | "onChange"> {
@@ -146,9 +146,10 @@ export const Switch: ForwardRefExoticComponent<SwitchProps & RefAttributes<HTMLB
     };
 
     const initial = latest.current.checked ? 1 : 0;
+    // The thumb's place and its lift both move it: it's painted once a frame for the two.
     const position = createSpring(initial, 1000, 80, (value) => {
       x = value * latest.current.travel;
-      paint();
+      painted(paint);
     });
     const color = createSpring(initial, 1000, 80, (value) => {
       for (const fill of fills) fill.style.opacity = String(unit(value));
@@ -158,7 +159,7 @@ export const Switch: ForwardRefExoticComponent<SwitchProps & RefAttributes<HTMLB
       face.style.opacity = String(1 - 0.85 * unit(value));
       el.style.setProperty("--lq-lift", String(unit(value)));
       lens.setActive(value > 0.01);
-      paint();
+      painted(paint);
     });
     springs.current = { position, color };
     position.paint();

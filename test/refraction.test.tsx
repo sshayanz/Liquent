@@ -15,17 +15,19 @@ const browse = (userAgent: string) => {
 test("refracts in Chromium with no setup", () => {
   const observe = browse("Mozilla/5.0 (Macintosh) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36");
   render(<Button>Continue</Button>);
-  // Its size is watched three times over: to fit its glass, to let go of
-  // content it grows past, and to rehearse its press once it's laid out.
-  expect(observe).toHaveBeenCalledTimes(3);
+  // Its size is watched four times over: to fit its glass, to let go of
+  // content it grows past, to rehearse its press once it's laid out, and to
+  // know the width it morphs from without laying the page out as it renders.
+  expect(observe).toHaveBeenCalledTimes(4);
 });
 
 test("fits the lit rim in other browsers too", () => {
   const observe = browse("Mozilla/5.0 (Macintosh) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15");
   render(<Button>Continue</Button>);
-  // Its size is watched three times over: to fit its glass, to let go of
-  // content it grows past, and to rehearse its press once it's laid out.
-  expect(observe).toHaveBeenCalledTimes(3);
+  // Its size is watched four times over: to fit its glass, to let go of
+  // content it grows past, to rehearse its press once it's laid out, and to
+  // know the width it morphs from without laying the page out as it renders.
+  expect(observe).toHaveBeenCalledTimes(4);
 });
 
 test("takes the colours easing in glass to their ends for a new theme, and leaves what's on the move", async () => {

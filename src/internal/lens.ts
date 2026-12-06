@@ -986,6 +986,10 @@ interface Surface {
 }
 
 const surfaces = new Map<HTMLElement, Surface>();
+
+// Whether the browser redraws content under an SVG filter that changes in
+// place, as Chromium does; Safari keeps drawing it as it first was.
+const redrawsInPlace = (): boolean => /Chrom(?:e|ium)\//.test(navigator.userAgent);
 let made = 0;
 
 // Filters the content for wherever its active lenses stand now, giving the
@@ -1048,8 +1052,12 @@ function render(surface: Surface): void {
   if (next === surface.placed) return;
   surface.placed = next;
   place(surface.graph, placed, across, down, box);
-  surface.graph.filter.id = `${surface.name}-${++surface.version}`;
-  content.style.filter = `url("#${surface.graph.filter.id}")`;
+  // Safari redraws a filter only under a new name, so there it's renamed as
+  // its lenses move. Chromium redraws it as it changes: renamed, it was built
+  // anew every frame a lens moved, so there it keeps its name.
+  if (!surface.graph.filter.id || !redrawsInPlace()) surface.graph.filter.id = `${surface.name}-${++surface.version}`;
+  const named = `url("#${surface.graph.filter.id}")`;
+  if (content.style.filter !== named) content.style.filter = named;
 
   for (const member of shown) {
     if (!member.replaces) continue;
@@ -1078,7 +1086,7 @@ export function whenIdle(callback: () => void): () => void {
   return () => clearTimeout(handle);
 }
 
-// When the page was last pressed, dragged or typed at, and whether a press is still down.
+// When the page was last pressed, dragged, scrolled or typed at, and whether a press is still down.
 let touched = -Infinity;
 let held = false;
 let listening = false;
@@ -1091,7 +1099,8 @@ const listen = () => {
   if (listening) return;
   listening = true;
   const options = { capture: true, passive: true };
-  for (const type of ["pointerdown", "pointerup", "keydown"]) window.addEventListener(type, touch, options);
+  // A scroll too: what's drawn ahead in the middle of one is drawn over every frame the scroll redraws.
+  for (const type of ["pointerdown", "pointerup", "keydown", "scroll", "wheel", "touchmove"]) window.addEventListener(type, touch, options);
   window.addEventListener(
     "pointerdown",
     () => {
@@ -1367,8 +1376,10 @@ export function createBackdropLens(glass: HTMLElement, options: LensOptions): Ba
     const { width, height, dispersion, blur } = fitted;
     const reach = fitted.reach * amount;
     place(built, [{ x: 0, y: 0, width, height, reach, dispersion, blur: blur * amount }], width, height, false);
-    built.filter.id = `${name}-${++version}`;
-    glass.style.setProperty("--lq-filter", `url("#${built.filter.id}")`);
+    // Named once in Chromium, not each step of the lift (see render).
+    if (!built.filter.id || !redrawsInPlace()) built.filter.id = `${name}-${++version}`;
+    const named = `url("#${built.filter.id}")`;
+    if (glass.style.getPropertyValue("--lq-filter") !== named) glass.style.setProperty("--lq-filter", named);
   };
   return {
     update(next) {

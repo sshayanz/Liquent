@@ -31,6 +31,19 @@ export function within(since: number, span: number): boolean {
 }
 let frame = 0;
 let last = 0;
+// Paints asked for while the springs are being advanced, done once each
+// after all of them are: a control moved by two springs paints once a frame.
+let advancing = false;
+const after = new Set<() => void>();
+
+/**
+ * Calls `paint` once all the springs moving this frame have moved, however
+ * many of them ask for it, or now if none is being moved.
+ */
+export function painted(paint: () => void): void {
+  if (advancing) after.add(paint);
+  else paint();
+}
 
 function advance(s: State, dt: number): void {
   const x = s.value - s.target;
@@ -66,15 +79,22 @@ function tick(time: number): void {
   stirred = Date.now();
   const dt = Math.min(0.1, Math.max(0, (time - last) / 1000));
   last = time;
-  for (const s of moving) {
-    advance(s, dt);
-    if (Math.abs(s.value - s.target) < 1e-4 && Math.abs(s.velocity) < 1e-3) {
-      s.value = s.target;
-      s.velocity = 0;
-      moving.delete(s);
+  advancing = true;
+  try {
+    for (const s of moving) {
+      advance(s, dt);
+      if (Math.abs(s.value - s.target) < 1e-4 && Math.abs(s.velocity) < 1e-3) {
+        s.value = s.target;
+        s.velocity = 0;
+        moving.delete(s);
+      }
+      s.paint(s.value);
     }
-    s.paint(s.value);
+  } finally {
+    advancing = false;
   }
+  for (const paint of after) paint();
+  after.clear();
   if (moving.size) frame = requestAnimationFrame(tick);
 }
 

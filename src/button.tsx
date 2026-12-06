@@ -36,6 +36,19 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 /** How wide it's laid out, to the fraction of a pixel, whatever a press has scaled it to. */
 const widthOf = (el: HTMLElement): number => parseFloat(getComputedStyle(el).width) || el.offsetWidth;
 
+// What a button shows, as text and how many things: not counting the copy a
+// rehearsal lays inside it for a moment (see understudy, in lens.ts).
+function showing(el: HTMLElement): string {
+  let text = "";
+  let things = 0;
+  for (const node of el.childNodes) {
+    if (node instanceof HTMLElement && node.inert) continue;
+    if (node.nodeType === Node.ELEMENT_NODE) things++;
+    text += node.textContent ?? "";
+  }
+  return `${things}|${text}`;
+}
+
 export const Button: ForwardRefExoticComponent<ButtonProps & RefAttributes<HTMLButtonElement>> = /* @__PURE__ */ forwardRef<
   HTMLButtonElement,
   ButtonProps
@@ -60,14 +73,13 @@ export const Button: ForwardRefExoticComponent<ButtonProps & RefAttributes<HTMLB
   // while its width is on the way to what it now holds.
   const springs = useRef<{ spin: Spring; width: Spring; spun: number; goal: number } | null>(null);
   const rest = useRef("");
-  // What it last held, and how wide that was: read as it's about to hold
-  // something else, while the page still shows the old.
-  const shown = useRef<unknown[] | null>(null);
+  // What it last showed, and how wide that was: kept by a ResizeObserver as
+  // the page lays it out, so nothing is measured on a render that changes
+  // nothing it shows. Compared by what it shows, not by its props: a page's
+  // render makes new children and icons every time, and measuring then laid
+  // the page out again for every button, on every render of anything around them.
+  const shown = useRef<string | null>(null);
   const natural = useRef<number | null>(null);
-  const holds = [children, icon, loading, size, spin];
-  if (ref.current && shown.current?.some((held, i) => held !== holds[i]) && !ref.current.hasAttribute("data-morphing")) {
-    natural.current = widthOf(ref.current);
-  }
 
   useEffect(() => {
     const el = ref.current!;
@@ -90,8 +102,18 @@ export const Button: ForwardRefExoticComponent<ButtonProps & RefAttributes<HTMLB
       }),
     };
     springs.current = held;
+    const sizes =
+      typeof ResizeObserver === "undefined"
+        ? null
+        : new ResizeObserver((entries) => {
+            if (el.hasAttribute("data-morphing")) return;
+            // Safari before 15.4 gives no border box; the width is laid out by now either way.
+            natural.current = entries?.[0]?.borderBoxSize?.[0]?.inlineSize ?? el.offsetWidth;
+          });
+    sizes?.observe(el);
 
     return () => {
+      sizes?.disconnect();
       held.spin.stop();
       held.width.stop();
       el.style.removeProperty("--lq-spin");
@@ -114,13 +136,14 @@ export const Button: ForwardRefExoticComponent<ButtonProps & RefAttributes<HTMLB
   useLayout(() => {
     const el = ref.current!;
     const held = springs.current;
-    const before = natural.current;
+    const now = `${size}|${spin}|${loading}|${showing(el)}`;
     const first = shown.current === null;
-    shown.current = holds;
-    natural.current = null;
-    if (!held || first || (before === null && !el.hasAttribute("data-morphing"))) return;
-
+    const same = now === shown.current;
+    shown.current = now;
     const moving = el.hasAttribute("data-morphing");
+    const before = natural.current;
+    if (!held || first || same || (before === null && !moving)) return;
+
     const from = moving ? widthOf(el) : before!;
     if (moving) el.style.width = rest.current;
     else rest.current = el.style.width;
@@ -143,7 +166,7 @@ export const Button: ForwardRefExoticComponent<ButtonProps & RefAttributes<HTMLB
     held.goal = to;
     if (!moving) held.width.set(from, true);
     held.width.set(to);
-  }, [children, icon, loading, size, spin]);
+  });
 
   return (
     <button
