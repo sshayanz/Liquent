@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.1 (2026-12-06)
+
+### Speed
+
+- Glass drawn with WebGL, over a picture or a video and, in Safari and every iPhone browser, a held tab bar's or segmented control's lens, is handed to its canvas whole each frame instead of being read back from the GPU and copied. Where the browser can't (Safari before 17), it's copied as before.
+- A held tab bar or segmented control, a pressed button and a switch paint once a frame, not once for each spring moving them.
+- In Chrome and Android, a moving lens keeps its filter and changes it in place, rather than having a new one built each frame.
+- A button no longer lays the page out each time it renders: its width is watched, and read only when what it shows changes.
+- Rehearsals of a first lift wait while the page is scrolled.
+
 ## 0.5.0 (2026-12-06)
 
 ### Safari
