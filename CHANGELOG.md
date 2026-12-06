@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.0 (2026-12-06)
+
+### Safari
+
+- A held tab bar's or segmented control's lens bends on any page in Safari and every iPhone browser, not only over a marked picture: it draws the page round the control (its colour, boxes, text and pictures) and bends that, as Chrome bends the page itself.
+- `liquent/styles.css` is finished as the stylesheet inside the JavaScript is, with the prefixes Safari needs: imported on its own, glass had no frost in Safari before 18.
+
+### Speed
+
+- A control's first lift is rehearsed once for as long as the page is open, not again each time it's mounted: an app changing screens no longer draws dozens of frames as each one opens.
+- Glass over a picture stops being redrawn each frame once the page is still, and starts again at a scroll, a touch, a key, an animation or any change: a page left alone draws nothing.
+
 ## 0.4.1 (2026-12-05)
 
 - **Card**: what's in it keeps its height, so in one of a widget's fixed sizes its title no longer gives way to nothing.

@@ -140,6 +140,16 @@ Like iOS's Liquid Glass setting, you choose how see-through the glass is:
 
 Or set `--lq-glass-tint` in CSS: `0` is clear, `0.5` is iOS's default, `1` is tinted.
 
+### A picture behind the glass
+
+Mark the picture, video or `<canvas>` your glass sits over, and every browser bends it as the docs site does, Safari and every iPhone browser included:
+
+```tsx
+<img src="/wallpaper.jpg" alt="" data-liquent-backdrop />
+```
+
+Chrome bends anything behind glass, marked or not. Safari can't bend a page's own content, so there glass over unmarked content is frosted, and a held tab bar or segmented control draws the page round it into its lens and bends that. A canvas you draw on is followed frame by frame.
+
 ## Thoughtful details.
 
 - **The iOS 27 tab bar, measured.** Hold a tab and the lens lifts and magnifies what's under it. The bar behind it bends thinner, with iOS's curve, bands and halo, all fitted to iOS 27.2 screenshots.
