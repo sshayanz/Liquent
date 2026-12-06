@@ -604,6 +604,14 @@ interface Scene {
   key: string;
   /** All of it, painted once into a texture of its own, if it's been. */
   whole: Whole | null;
+  /**
+   * For a page with nothing marked, the page itself round a control: the
+   * colour it's painted on, the box it's found in, and the control, which
+   * draws itself and is left out.
+   */
+  ground?: () => string;
+  region?: () => DOMRect;
+  skip?: Element;
   stop(): void;
 }
 
@@ -677,7 +685,14 @@ function survey(made: Scene, pen: CanvasRenderingContext2D): void {
   const changed = () => {
     made.version++;
   };
+  const region = made.region?.();
   const visit = (element: Element, alpha: number) => {
+    if (element === made.skip) return;
+    // Round a control, what's well away from it is left out, with what it holds.
+    if (region && element !== made.source) {
+      const box = element.getBoundingClientRect();
+      if (box.width && box.height && (box.right < region.left || box.left > region.right || box.bottom < region.top || box.top > region.bottom)) return;
+    }
     const style = getComputedStyle(element);
     if (style.display === "none" || element.classList.contains("lq-drawn")) return;
     alpha *= parseFloat(style.opacity) || 0;
@@ -694,13 +709,75 @@ function survey(made: Scene, pen: CanvasRenderingContext2D): void {
   visit(made.source, 1);
 }
 
+// The colour a page shows behind `element`: the first background behind it
+// that isn't clear, or the page's own, white or, in a dark scheme, black.
+function groundOf(element: HTMLElement): string {
+  for (let node: Element | null = element.parentElement; node; node = node.parentElement) {
+    const colour = getComputedStyle(node).backgroundColor;
+    if (!transparent(colour)) return colour;
+  }
+  const dark = getComputedStyle(document.documentElement).colorScheme.includes("dark") && matchMedia("(prefers-color-scheme: dark)").matches;
+  return dark ? "rgb(0, 0, 0)" : "rgb(255, 255, 255)";
+}
+
+/**
+ * The page itself round `control`, as content for a lens on a page with
+ * nothing marked: Safari can't bend the page, so what's round the control is
+ * painted as marked content is, on the page's colour. Only what's within
+ * `REACH` of the control is found, and found again only as the page changes
+ * round it or scrolls: the control's own changes, each frame it's held, are
+ * left out, as it draws itself.
+ */
+const REACH = 64;
+
+function pageScene(control: HTMLElement): Scene {
+  const made: Scene = {
+    source: document.body,
+    lenses: new Set(),
+    pieces: [],
+    stale: true,
+    version: 0,
+    measured: -1,
+    from: new DOMRect(),
+    boxes: [],
+    key: "",
+    whole: null,
+    ground: () => groundOf(control),
+    region: () => {
+      const at = control.getBoundingClientRect();
+      return new DOMRect(at.x - REACH, at.y - REACH, at.width + 2 * REACH, at.height + 2 * REACH);
+    },
+    skip: control,
+    stop() {},
+  };
+  const mark = () => {
+    made.stale = true;
+  };
+  const observer = new MutationObserver((records) => {
+    if (records.some((record) => !(record.target instanceof Node) || !control.contains(record.target))) mark();
+  });
+  observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true });
+  addEventListener("scroll", mark, { capture: true, passive: true });
+  addEventListener("resize", mark);
+  document.fonts?.addEventListener?.("loadingdone", mark);
+  made.stop = () => {
+    observer.disconnect();
+    removeEventListener("scroll", mark, { capture: true });
+    removeEventListener("resize", mark);
+    document.fonts?.removeEventListener?.("loadingdone", mark);
+  };
+  return made;
+}
+
 // Each piece's box now, once a frame, however many lenses ask.
 function measure(made: Scene, frame: number, pen: CanvasRenderingContext2D): void {
   if (made.measured === frame) return;
   made.measured = frame;
+
   if (made.stale) survey(made, pen);
-  const from = (made.from = made.source.getBoundingClientRect());
-  let key = `${made.version}`;
+  // The page round a control is seen through the window, on the page's colour.
+  const from = (made.from = made.ground ? new DOMRect(0, 0, innerWidth, innerHeight) : made.source.getBoundingClientRect());
+  let key = made.ground ? `${made.version}|${made.ground()}` : `${made.version}`;
   made.boxes = made.pieces.map((piece) => {
     const box = piece.element.getBoundingClientRect();
     key += `|${(box.x - from.x).toFixed(2)},${(box.y - from.y).toFixed(2)},${box.width.toFixed(2)},${box.height.toFixed(2)}`;
@@ -754,6 +831,10 @@ function paintInto(
     pen.beginPath();
     pen.rect(from.x, from.y, from.width, from.height);
     pen.clip();
+    if (made.ground) {
+      pen.fillStyle = made.ground();
+      pen.fillRect(from.x, from.y, from.width, from.height);
+    }
     made.pieces.forEach((piece, i) => {
       const box = made.boxes[i]!;
       if (near && (box.right < near.left || box.left > near.right || box.bottom < near.top || box.top > near.bottom)) return;
@@ -894,13 +975,11 @@ function shadows(pen: CanvasRenderingContext2D, style: CSSStyleDeclaration, box:
 }
 
 // Glass painted as it's seen: its shadows, its face, and its rim and light
-// over that. Its face is the one it draws (see optics.ts), or, for glass on
-// glass (data-within), which draws none and is a faint layer of colour over
-// the glass under it, that colour, in its shape. Other glass is left out.
+// over that. Its face is the one it draws (see optics.ts), or, for glass that
+// draws none, frosted by the browser or glass on glass (data-within), its
+// colour, in its shape: over a page's flat colour, all a frost would show.
 function paintGlass(pen: CanvasRenderingContext2D, glass: HTMLElement): void {
   const face = glass.querySelector<HTMLCanvasElement>(":scope > .lq-drawn > canvas");
-  const layered = !face?.width && glass.hasAttribute("data-within");
-  if (!face?.width && !layered) return;
   const style = getComputedStyle(glass);
   const outer = glass.getBoundingClientRect();
   // The page may scale the glass, as a bar grows while held: its shadows with it.
@@ -949,14 +1028,19 @@ const lit = (glass: HTMLElement) =>
  * picture, `behind` the glass over it that's behind the lens, which must draw
  * its whole face. What it shows is then as the page shows it, not frosted or
  * tinted again, and `update(amount)` sets how far it bends.
+ *
+ * With `content` null, on a page with nothing marked, what's bent is the
+ * page itself round `control` (see pageScene), with the glass behind drawn
+ * on it.
  */
 export function createDrawnLens(
   glass: HTMLElement,
-  content: HTMLElement,
+  content: HTMLElement | null,
   options: LensOptions,
   behind?: () => readonly HTMLElement[],
+  control?: HTMLElement,
 ): Lens {
-  const made = scene(content);
+  const made = content ? scene(content) : pageScene(control ?? glass);
   const layer = document.createElement("i");
   layer.className = "lq-drawn";
   if (behind) layer.dataset.behind = "";
@@ -1191,7 +1275,7 @@ export function createDrawnLens(
       field = null;
       if (made.lenses.size) return;
       made.stop();
-      scenes.delete(content);
+      if (content) scenes.delete(content);
     },
   };
   return lens;

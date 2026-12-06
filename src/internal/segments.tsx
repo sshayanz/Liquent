@@ -183,6 +183,15 @@ const SEGMENT_BACKDROP: LensOptions = {
 // lens as Chromium's filter, under the lens's labels. The picture is looked
 // for as the lens lifts: a page may put it in place after the bar, or swap it.
 // Over anything else the lens keeps its fill (data-bends).
+// The glass a control sits in, as a panel: outermost first, as the page stacks them.
+function glassAround(control: HTMLElement): HTMLElement[] {
+  const found: HTMLElement[] = [];
+  for (let node = control.parentElement; node; node = node.parentElement) {
+    if (node.classList.contains("lq-glass")) found.unshift(node);
+  }
+  return found;
+}
+
 function drawnBackdrop(bar: HTMLElement, lens: HTMLElement, glass: HTMLElement, options: LensOptions) {
   if (!drawsLens()) return null;
   let over: HTMLElement | null = null;
@@ -198,13 +207,20 @@ function drawnBackdrop(bar: HTMLElement, lens: HTMLElement, glass: HTMLElement, 
       // layer on the panel, which a drawing of it can't match closely enough:
       // where the drawn bend faded into the lens's clear middle, it showed a
       // darker ring, a pill inside the lens. There the lens keeps its fill.
-      if (amount > 0 && !drawn && !glass.hasAttribute("data-within")) {
+      if (amount > 0 && !drawn) {
         const behind = findBackdrop(glass);
         if (behind !== over) drop();
         const between = behind ? glassBetween(bar, behind) : null;
-        if (behind && between && drawsWhole(behind)) {
+        if (behind && between && drawsWhole(behind) && !glass.hasAttribute("data-within")) {
           over = behind;
           drawn = createDrawnLens(lens, behind, options, () => [...between, glass]);
+          bar.setAttribute("data-bends", "");
+        } else if (!behind) {
+          // Nothing marked behind it, as on most pages: Safari can't bend the
+          // page itself, so the lens draws the page round the bar, and the
+          // glass the bar is drawn on (and any panel it's on), and bends that.
+          const under = glassAround(bar);
+          drawn = createDrawnLens(lens, null, options, () => [...under, glass], bar);
           bar.setAttribute("data-bends", "");
         }
       }
