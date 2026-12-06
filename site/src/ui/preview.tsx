@@ -2,16 +2,22 @@ import { SegmentedControl } from "liquent";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 
 import { useT } from "../i18n";
+import { Flow, FLOW_SWATCH } from "../backdrops/flow";
 import { loadWallpaper, loadWallpapers, Wallpaper, WALLPAPERS, type WallpaperName } from "../backdrops/wallpaper";
 import { Code } from "./code";
 
-export type Scene = WallpaperName | "plain";
+/** A picture, the Strands picture drawn moving, or plain. */
+export type Scene = WallpaperName | "flow" | "plain";
 
-const SCENES: Scene[] = [...(Object.keys(WALLPAPERS) as WallpaperName[]), "plain"];
+const SCENES: Scene[] = [...(Object.keys(WALLPAPERS) as WallpaperName[]), "flow", "plain"];
+
+const isPicture = (scene: Scene): scene is WallpaperName => scene !== "plain" && scene !== "flow";
+const titleOf = (scene: Scene) => (scene === "plain" ? "Plain" : scene === "flow" ? "Strands in motion" : WALLPAPERS[scene].title);
 
 /** What the glass in a preview sits over, marked as its backdrop so it bends in every browser. */
 export function Backdrop({ scene, style }: { scene: Scene; style?: CSSProperties }) {
   if (scene === "plain") return <div className="backdrop backdrop-plain" style={style} />;
+  if (scene === "flow") return <Flow className="backdrop" style={style} />;
   return <Wallpaper name={scene} className="backdrop" data-liquent-backdrop="" style={style} />;
 }
 
@@ -23,7 +29,7 @@ export function Backdrop({ scene, style }: { scene: Scene; style?: CSSProperties
 export function useShown(scene: Scene): Scene {
   const [shown, setShown] = useState(scene);
   useEffect(() => {
-    if (scene === "plain") return setShown(scene);
+    if (!isPicture(scene)) return setShown(scene);
     let wanted = true;
     loadWallpaper(scene).then(() => wanted && setShown(scene));
     return () => {
@@ -51,7 +57,7 @@ export function Preview({
   bleed?: boolean;
   children: ReactNode;
 }) {
-  const scenes = SCENES.filter((name) => name === "plain" || !without?.includes(name));
+  const scenes = SCENES.filter((name) => !isPicture(name) || !without?.includes(name));
   const [scene, setScene] = useState<Scene>(scenes.includes(initial) ? initial : "plain");
   const shown = useShown(scene);
   const [tab, setTab] = useState<"preview" | "code">("preview");
@@ -76,9 +82,9 @@ export function Preview({
                 key={name}
                 type="button"
                 aria-pressed={scene === name}
-                aria-label={T(name === "plain" ? "Plain" : WALLPAPERS[name].title)}
-                title={T(name === "plain" ? "Plain" : WALLPAPERS[name].title)}
-                style={name === "plain" ? undefined : { backgroundImage: `url(${WALLPAPERS[name].thumb})` }}
+                aria-label={T(titleOf(name))}
+                title={T(titleOf(name))}
+                style={name === "plain" ? undefined : { backgroundImage: name === "flow" ? FLOW_SWATCH : `url(${WALLPAPERS[name].thumb})` }}
                 onClick={() => setScene(name)}
               />
             ))}
@@ -90,7 +96,7 @@ export function Preview({
           {children}
         </div>
       ) : tab === "preview" ? (
-        <div className="preview-stage" style={{ height }} data-theme={shown === "plain" ? undefined : (WALLPAPERS[shown] as { light?: boolean }).light ? "light" : "dark"}>
+        <div className="preview-stage" style={{ height }} data-theme={shown === "plain" ? undefined : shown === "flow" ? "dark" : (WALLPAPERS[shown] as { light?: boolean }).light ? "light" : "dark"}>
           <Backdrop scene={shown} />
           <div className="preview-content">{children}</div>
         </div>

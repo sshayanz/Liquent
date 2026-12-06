@@ -1090,7 +1090,13 @@ const COMPONENTS: Record<string, Doc> = {
     lead: "A card of glass with a widget's corners and sizes, for a small piece of content over a picture: a forecast, an appointment, a summary.",
     usage: `import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "liquent";\n\n<Card size="small">\n  <CardHeader icon={<Sun />}>\n    <CardTitle>Tehran</CardTitle>\n    <CardDescription>Sunny</CardDescription>\n  </CardHeader>\n  <CardFooter>H 27° L 15°</CardFooter>\n</Card>`,
     examples: [
-      { name: "card", scene: "ocean", height: 260 },
+      {
+        name: "card",
+        scene: "flow",
+        height: 280,
+        title: "Over something that moves",
+        text: "A canvas marked `data-liquent-backdrop` is read afresh every frame, so the glass bends it live, in Safari and on iPhone too.",
+      },
       { name: "card-medium", scene: "valley", height: 260, title: "Medium, and pressed", text: "With interactive it answers a press as a widget does: it lights under the finger and gives a little." },
     ],
     props: [

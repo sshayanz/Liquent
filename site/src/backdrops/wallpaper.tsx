@@ -9,6 +9,9 @@ import valleyThumb from "./valley-thumb.webp?inline";
 import strands from "./strands.webp";
 import strandsSmall from "./strands-1280.webp";
 import strandsThumb from "./strands-thumb.webp?inline";
+import sand from "./sand.webp";
+import sandSmall from "./sand-1280.webp";
+import sandThumb from "./sand-thumb.webp?inline";
 import glow from "./glow.webp";
 import glowSmall from "./glow-1280.webp";
 import glowThumb from "./glow-thumb.webp?inline";
@@ -26,11 +29,12 @@ interface Entry {
   light?: boolean;
 }
 
-/** The site's backdrops, 16:10: the owner's three, first, and one drawn for Liquent. */
+/** The site's backdrops, 16:10: the owner's four, first, and one drawn for Liquent. */
 export const WALLPAPERS = {
   ocean: { title: "Ocean", src: ocean, small: oceanSmall, thumb: oceanThumb, tone: "#14325f" },
   valley: { title: "Valley", src: valley, small: valleySmall, thumb: valleyThumb, tone: "#204136" },
   strands: { title: "Strands", src: strands, small: strandsSmall, thumb: strandsThumb, tone: "#503b37" },
+  sand: { title: "Sand", src: sand, small: sandSmall, thumb: sandThumb, tone: "#9c887a", light: true },
   glow: { title: "Glow", src: glow, small: glowSmall, thumb: glowThumb, tone: "#b0503a" },
 } as const satisfies Record<string, Entry>;
 

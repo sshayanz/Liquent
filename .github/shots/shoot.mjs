@@ -55,6 +55,11 @@ for (const [name, type, device] of runs) {
     await stage.scrollIntoViewIfNeeded();
     await page.waitForTimeout(500);
     await stage.screenshot({ path: `${out}/${name}-page-${slug}.png` });
+    // The card's backdrop moves: a second look, a moment later.
+    if (slug === "card") {
+      await page.waitForTimeout(1500);
+      await stage.screenshot({ path: `${out}/${name}-page-${slug}-later.png` });
+    }
   }
   writeFileSync(`${out}/${name}-log.txt`, logs.join("\n"));
   await browser.close();

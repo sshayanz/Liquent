@@ -1,5 +1,8 @@
 // Translations of the site, keyed by the English they translate. What one lacks shows in English.
 const fa: Record<string, string> = {
+ "Over something that moves": "روی چیزی که حرکت می‌کند",
+ "A canvas marked `data-liquent-backdrop` is read afresh every frame, so the glass bends it live, in Safari and on iPhone too.": "یک canvas که با `data-liquent-backdrop` علامت خورده، در هر فریم دوباره خوانده می‌شود، پس شیشه آن را زنده خم می‌کند؛ در Safari و آیفون هم.",
+ "Strands in motion": "رشته‌های متحرک",
  "List": "لیست",
  "Navigation Bar": "نوار ناوبری",
  "Card": "کارت",
