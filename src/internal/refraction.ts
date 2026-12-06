@@ -1,5 +1,6 @@
 import { useEffect, useRef, type RefObject } from "react";
 
+import { STILL_FRAMES, whenStirred } from "./stir";
 import { useLayout } from "./layout";
 import {
   createLens,
@@ -722,9 +723,13 @@ export function glassBetween(element: HTMLElement, behind: HTMLElement): HTMLEle
 // Content can scroll out from under glass that stays, a bar fixed over a
 // page and a picture going by, and either can be moved from under the other
 // by the page's layout, which tells no one. Glass over marked content, or
-// that has left some, is asked each frame if it still is.
+// that has left some, is asked each frame if it still is. Nothing moves
+// either unless something stirs the page (see stir.ts): once it's been still
+// for a while, the asking stops until something does.
 const standing = new Set<() => void>();
 let asking = 0;
+let calm = 0;
+let stopWaiting: (() => void) | null = null;
 
 function ask(): void {
   boxes = new Map();
@@ -732,17 +737,32 @@ function ask(): void {
   boxes = null;
   // One asked may have stopped and begun again.
   cancelAnimationFrame(asking);
-  asking = standing.size ? requestAnimationFrame(ask) : 0;
+  asking = 0;
+  if (!standing.size) return;
+  if (++calm < STILL_FRAMES) {
+    asking = requestAnimationFrame(ask);
+    return;
+  }
+  stopWaiting = whenStirred(() => {
+    stopWaiting = null;
+    calm = 0;
+    asking ||= requestAnimationFrame(ask);
+  });
 }
 
 function onMoved(still: () => void): () => void {
   standing.add(still);
+  calm = 0;
+  stopWaiting?.();
+  stopWaiting = null;
   asking ||= requestAnimationFrame(ask);
   return () => {
     standing.delete(still);
     if (standing.size) return;
     cancelAnimationFrame(asking);
     asking = 0;
+    stopWaiting?.();
+    stopWaiting = null;
   };
 }
 
@@ -1317,9 +1337,16 @@ const SETTLE = 300;
 const SETTLED = 2400;
 
 // What a browser readies for one control's first lift serves every control
-// like it, so of the controls of one kind on a page only one rehearses: the
-// kinds rehearsed, and how many controls on the page each stands for.
-const rehearsed = new Map<string, number>();
+// like it, so of the controls of one kind only one rehearses, once for as
+// long as the page is open: the kinds rehearsed. A control going doesn't take
+// its kind with it, so an app that changes screens, and so mounts its controls
+// afresh, doesn't rehearse them all again on each one, which drew dozens of
+// frames as each screen opened, just as it was being used. What a kind is
+// drawn over or in changing (see again, in rehearsing) has it rehearsed anew.
+const rehearsed = new Set<string>();
+
+/** Forgets the kinds rehearsed, as a page newly opened has none: for tests, each its own page. */
+export const forgetRehearsals = (): void => rehearsed.clear();
 const marks = new WeakMap<Element, number>();
 let marking = 0;
 
@@ -1374,13 +1401,10 @@ export function rehearsing(
   let running = false;
   const stand = (of: string) => {
     stood = of;
-    rehearsed.set(of, (rehearsed.get(of) ?? 0) + 1);
+    rehearsed.add(of);
   };
+  // What it stood for stays rehearsed (see rehearsed): it only looks again.
   const leave = () => {
-    if (stood === null) return;
-    const left = rehearsed.get(stood)! - 1;
-    if (left) rehearsed.set(stood, left);
-    else rehearsed.delete(stood);
     stood = null;
   };
   const go = () => {
@@ -1415,6 +1439,9 @@ export function rehearsing(
   };
   const again = () => {
     off();
+    // What it's drawn over or in has changed: what was readied for it is
+    // stale, for every control of its kind.
+    if (stood !== null) rehearsed.delete(stood);
     leave();
     const now = performance.now();
     if (!settling) settle = now - changed > 4 * SETTLED ? SETTLE : Math.min(settle * 2, SETTLED);

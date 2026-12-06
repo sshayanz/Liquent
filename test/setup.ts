@@ -1,7 +1,13 @@
 import { cleanup } from "@testing-library/react";
 import { afterEach } from "vitest";
 
-afterEach(cleanup);
+import { forgetRehearsals } from "../src/internal/refraction";
+
+// Each test a page of its own: nothing it rendered, or rehearsed, is left for the next.
+afterEach(() => {
+  cleanup();
+  forgetRehearsals();
+});
 
 window.matchMedia ??= (query: string) =>
   ({

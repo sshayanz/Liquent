@@ -331,3 +331,27 @@ test("a drag stretches it under a press, and --lq-press-stretch: none keeps it i
   media.mockRestore();
   rect.mockRestore();
 });
+
+test("a screen opened again doesn't rehearse what was rehearsed on it before", async () => {
+  vi.useFakeTimers();
+  const copies = () => [...document.querySelectorAll<HTMLElement>(".lq-button .lq-button")];
+  const first = render(<Button>Save</Button>);
+  let seen = 0;
+  for (let i = 0; i < 100 && !seen; i++) {
+    await act(() => vi.advanceTimersByTimeAsync(20));
+    seen = copies().length;
+  }
+  expect(seen).toBe(1);
+  await act(() => vi.runAllTimersAsync());
+  first.unmount();
+
+  // As an app changing screens mounts its controls afresh.
+  render(<Button>Save</Button>);
+  let again = 0;
+  for (let i = 0; i < 100; i++) {
+    await act(() => vi.advanceTimersByTimeAsync(20));
+    again += copies().length;
+  }
+  expect(again).toBe(0);
+  vi.useRealTimers();
+});

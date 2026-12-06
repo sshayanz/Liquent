@@ -1,5 +1,6 @@
 import { depthOf, flat, mask, outline, shapeOf, tuning, whenIdle, type Lens, type LensOptions, type Shape } from "./lens";
 import { shownIn, widen } from "./gamut";
+import { STILL_FRAMES, whenStirred } from "./stir";
 
 // Glass over a picture, a video or a canvas draws all of itself. What's
 // behind it is already pixels, so it's made a texture straight from the
@@ -507,9 +508,18 @@ function later(): void {
   after.port2.postMessage(0);
 }
 
+// Whether any glass was drawn anew this frame, or shows something that can
+// change by itself, a playing video; and the frames since any was.
+let drew = false;
+let moving = false;
+let still = 0;
+let stopWaiting: (() => void) | null = null;
+
 function tick(): void {
   frames++;
   painted = false;
+  drew = false;
+  moving = false;
   const on = stage();
   if (on) {
     for (const lens of lenses) lens.draw(on, frames);
@@ -518,9 +528,26 @@ function tick(): void {
     for (const lens of [...lenses]) lens.bar(true);
     lenses.clear();
   }
+  still = drew || moving || painted ? 0 : still + 1;
   if (!lenses.size) ticking = 0;
-  else if (painted && typeof MessageChannel !== "undefined") later();
+  else if (still >= STILL_FRAMES) {
+    // Nothing has changed for a while: looked at again once anything may have (see stir.ts).
+    ticking = 0;
+    stopWaiting = whenStirred(() => {
+      stopWaiting = null;
+      still = 0;
+      ticking ||= requestAnimationFrame(tick);
+    });
+  } else if (painted && typeof MessageChannel !== "undefined") later();
   else ticking = requestAnimationFrame(tick);
+}
+
+// Glass added while looking has stopped is drawn, and looked at again.
+function resume(): void {
+  stopWaiting?.();
+  stopWaiting = null;
+  still = 0;
+  ticking ||= requestAnimationFrame(tick);
 }
 
 const colours = new Map<string, [number, number, number, number]>();
@@ -737,6 +764,8 @@ export function createOpticLens(glass: HTMLElement, media: Media | null, options
       const backing = from && !(from.barred && layers) ? from : null;
       if (backing && media && fit) {
         if (!refresh(on, backing, frame)) return;
+        // A playing video changes by itself: looking never stops over one.
+        if (media instanceof HTMLVideoElement && !media.paused) moving = true;
         const own = natural(media);
         if (!own) return;
         box = placed(media, own, fit);
@@ -803,6 +832,7 @@ export function createOpticLens(glass: HTMLElement, media: Media | null, options
       ].join("|");
       if (key === last) return;
       last = key;
+      drew = true;
 
       const width = Math.round(at.width * density);
       const height = Math.round(at.height * density);
@@ -878,7 +908,7 @@ export function createOpticLens(glass: HTMLElement, media: Media | null, options
         lenses.add(drawn);
         // Drawn now, not on the next frame: glass first seen, or just lifted, would be a frame without its bend.
         drawn.draw(stage()!, frames);
-        ticking ||= requestAnimationFrame(tick);
+        resume();
       } else {
         show(false);
         if (replaces) mask(replaces);
