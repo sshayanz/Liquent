@@ -1,0 +1,3 @@
+tab held: bends=true drawn=true
+seg held: bends=true drawn=true
+hero-seg held: bends=false drawn=false
