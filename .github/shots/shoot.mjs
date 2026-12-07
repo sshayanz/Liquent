@@ -17,17 +17,34 @@ const targets = [
   ["seg", "/docs/components/segmented-control", ".preview-stage .lq-segmented", 1, 1.7, ".preview-stage"],
   // On a panel of glass: the lens must show the panel, not the bare picture.
   ["hero-seg", "/", ".hero-panel .lq-segmented", 0, 1.7, ".hero-panel"],
+  // Light page, plain backdrop: the lens over the bar's own glass and the page.
+  ["tab-plain", "/docs/components/tab-bar", ".preview-stage .lq-tab-bar", 0, 1.6, ".preview-stage", "plain"],
+  ["seg-plain", "/docs/components/segmented-control", ".preview-stage .lq-segmented", 0, 1.7, ".preview-stage", "plain"],
+  // The landing page, top and whole.
+  ["home", "/", null, 0, 0, null, "page"],
 ];
 
 for (const [name, type, device] of runs) {
   const browser = await type.launch();
   const logs = [];
-  for (const [target, path, selector, index, far, stage] of targets) {
-    const page = await browser.newPage({ ...device, hasTouch: false, isMobile: false, viewport: { width: 400, height: 860 }, deviceScaleFactor: 3 });
+  for (const [target, path, selector, index, far, stage, scene] of targets) {
+    const page = await browser.newPage({ ...device, hasTouch: false, isMobile: false, viewport: { width: 400, height: 860 }, deviceScaleFactor: 3, colorScheme: "light" });
     page.on("console", (m) => logs.push(`${target} ${m.type()}: ${m.text()}`));
     page.on("pageerror", (e) => logs.push(`${target} error: ${e.message}`));
     await page.goto(base + path, { waitUntil: "networkidle" });
     await page.waitForTimeout(1500);
+    if (scene === "page") {
+      await page.screenshot({ path: `${out}/${name}-${target}-top.png` });
+      await page.setViewportSize({ width: 1280, height: 860 });
+      await page.waitForTimeout(800);
+      await page.screenshot({ path: `${out}/${name}-${target}-wide.png`, fullPage: true });
+      await page.close();
+      continue;
+    }
+    if (scene === "plain") {
+      await page.locator(".swatches button").last().click();
+      await page.waitForTimeout(600);
+    }
     const bar = page.locator(selector).first();
     await bar.scrollIntoViewIfNeeded();
     await page.waitForTimeout(800);
@@ -39,6 +56,9 @@ for (const [name, type, device] of runs) {
     await page.waitForTimeout(900);
     await preview.screenshot({ path: `${out}/${name}-${target}-held.png` });
     logs.push(`${target} held: bends=${await bar.evaluate((b) => b.hasAttribute("data-bends"))} drawn=${await bar.evaluate((b) => !!b.querySelector(".lq-tab-lens > .lq-drawn"))}`);
+    await page.mouse.move(box.x + box.width * (far / 2 + 0.25), box.y + box.height / 2, { steps: 8 });
+    await page.waitForTimeout(120);
+    await preview.screenshot({ path: `${out}/${name}-${target}-mid.png` });
     await page.mouse.move(box.x + box.width * far, box.y + box.height / 2, { steps: 12 });
     await page.waitForTimeout(700);
     await preview.screenshot({ path: `${out}/${name}-${target}-end.png` });
