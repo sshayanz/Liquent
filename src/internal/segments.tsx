@@ -63,6 +63,8 @@ interface Controller {
   setActive(index: number): void;
   /** Draws the selection as it's held, this far lifted. */
   hold(amount: number): void;
+  /** Looks again at whether it's on a plain light page (data-plain). */
+  look(): void;
   destroy(): void;
 }
 
@@ -475,11 +477,24 @@ function attach(
 
   let suppressClick = false;
 
+  // On a light page the lifted lens bends the bar behind it and takes a
+  // brighter rim (data-light); with nothing marked behind it either, as on a
+  // plain white page, it's a plain page's control (data-plain): a segmented
+  // control's track is tinted there and its lens is a bright bubble, not a
+  // bend (see styles.css). Read on each hold, and once at the start: the
+  // page's theme, and what's behind the bar, can change.
+  const plain = (held = true) => {
+    const light = parseFloat(getComputedStyle(lens).getPropertyValue("--lq-lens-shine")) < 0;
+    if (held) bar.toggleAttribute("data-light", light);
+    bar.toggleAttribute("data-plain", light && !findBackdrop(glass));
+  };
+  // At the start, only whether it's a plain page's: data-light changes how a
+  // tab bar's lens lies at rest, and is set as it was, on its first hold.
+  plain(false);
+
   const fit = () => {
     measure();
-    // On a light page the lifted lens bends the bar behind it and takes a
-    // brighter rim (data-light). Read on each hold: the page's theme can change.
-    bar.toggleAttribute("data-light", parseFloat(getComputedStyle(lens).getPropertyValue("--lq-lens-shine")) < 0);
+    plain();
     backdrop?.refit();
   };
 
@@ -629,6 +644,7 @@ function attach(
       active = index;
       settle();
     },
+    look: () => plain(false),
     hold(amount) {
       fit();
       bar.dataset.lifted = bar.dataset.refracting = lens.dataset.pressed = "";
@@ -821,6 +837,11 @@ export const Segments: ForwardRefExoticComponent<SegmentsProps & RefAttributes<H
   useLayout(() => {
     controller.current?.setActive(selected);
   }, [selected]);
+
+  // After each render: what's behind it, or the page's theme, may have changed.
+  useLayout(() => {
+    controller.current?.look();
+  });
 
   return (
     <div
