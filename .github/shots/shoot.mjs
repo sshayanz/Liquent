@@ -20,6 +20,7 @@ const targets = [
   // Light page, plain backdrop: the lens over the bar's own glass and the page.
   ["tab-plain", "/docs/components/tab-bar", ".preview-stage .lq-tab-bar", 0, 1.6, ".preview-stage", "plain"],
   ["seg-plain", "/docs/components/segmented-control", ".preview-stage .lq-segmented", 0, 1.7, ".preview-stage", "plain"],
+  ["seg-white", "/docs/components/segmented-control", ".preview-stage .lq-segmented", 0, 1.7, ".preview-stage", "white"],
   // The landing page, top and whole.
   ["home", "/", null, 0, 0, null, "page"],
 ];
@@ -41,9 +42,13 @@ for (const [name, type, device] of runs) {
       await page.close();
       continue;
     }
-    if (scene === "plain") {
+    if (scene === "plain" || scene === "white") {
       await page.locator(".swatches button").last().click();
       await page.waitForTimeout(600);
+    }
+    if (scene === "white") {
+      await page.addStyleTag({ content: ".preview-stage{background:#fff !important;background-image:none !important}" });
+      await page.waitForTimeout(300);
     }
     const bar = page.locator(selector).first();
     await bar.scrollIntoViewIfNeeded();
