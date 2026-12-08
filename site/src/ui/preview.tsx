@@ -98,7 +98,10 @@ export function Preview({
       ) : tab === "preview" ? (
         <div className="preview-stage" style={{ height }} data-theme={shown === "plain" ? undefined : shown === "flow" ? "dark" : (WALLPAPERS[shown] as { light?: boolean }).light ? "light" : "dark"}>
           <Backdrop scene={shown} />
-          <div className="preview-content">{children}</div>
+          {/* Drawn afresh over each scene: glass reads what it's over as it mounts. */}
+          <div className="preview-content" key={shown}>
+            {children}
+          </div>
         </div>
       ) : (
         <Code>{code}</Code>

@@ -16,7 +16,8 @@
   --lq-lens: rgb(0 0 0 / 0.03);
   --lq-lens-outline: rgb(0 0 0 / 0.16);
   --lq-lens-drop: rgb(0 0 0 / 0.11);
-  --lq-segment-track: rgb(118 118 128 / 0.12);
+  --lq-segment-track: transparent;
+  --lq-segment-plain-track: rgb(118 118 128 / 0.12);
   --lq-segment-thumb: rgb(0 0 0 / 0.1);
   --lq-segment-label: rgb(0 0 0);
   --lq-segment-lens: rgb(255 255 255 / 0.7);
@@ -1002,12 +1003,11 @@
    capsule, segments of 13px labels, and under the selected one a thumb inset
    2px on every side. Held, the thumb fades and the lens lifts in its place,
    24px wider and 16px taller. Its track is the tab bar's glass. On a light
-   page it's iOS 27.2's (measured in Music's search and in Photos): glass
-   tinted grey as UIKit's track is (--lq-segment-track), the selected segment
+   page it's iOS 27.2's (measured in Music's search and in Photos): clear
+   glass, tinted grey as UIKit's track is on a plain page, where clear glass
+   is lost (--lq-segment-plain-track), the selected segment
    a grey pill (--lq-segment-thumb) and, while it's held, the track whitened
-   (--lq-segment-held) under a brighter lens with a hairline and a shadow.
-   Clear, the track and the lens were lost on a white page: only the labels
-   were left, and the lens showed as a hairline. On a dark one it's the glass alone, exactly as
+   (--lq-segment-held) under a clear lens with a hairline and a shadow. On a dark one it's the glass alone, exactly as
    the tab bar's, with a lighter thumb. --lq-segment-track tints the track. */
 .lq-segmented {
   --lq-tab-width: 84px;
@@ -1032,6 +1032,10 @@
 
 .lq-segmented > .lq-tab-bar-glass {
   background-image: var(--lq-rim, none), linear-gradient(var(--lq-segment-track) 0 0);
+}
+
+.lq-segmented[data-plain] > .lq-tab-bar-glass {
+  background-image: var(--lq-rim, none), linear-gradient(var(--lq-segment-plain-track, var(--lq-segment-track)) 0 0);
 }
 
 .lq-segmented :is(.lq-tab, .lq-tab-copy) {
@@ -1072,11 +1076,13 @@
   transition-duration: 100ms;
 }
 
-/* On a light page the lens doesn't bend the grey track: bent in from past
-   the rim of so short a lens, it showed as a grey pill inside a white ring.
-   It's a brighter bubble over the track instead, as clear at its rim. */
-:is(.lq-segmented[data-light][data-lifted], .lq-segmented[data-light][data-bends], .lq-segmented[data-light][data-under])
-  .lq-tab-lens.lq-glass {
+/* On a plain light page (data-plain: nothing marked behind it) the lens
+   doesn't bend the grey track: bent in from past the rim of so short a lens,
+   it showed as a grey pill inside a white ring. It's a brighter bubble over
+   the track instead, while it's lifted only: settled, it lies over the
+   selected label and would whiten it. Over a picture it bends as before. */
+.lq-segmented[data-plain][data-lifted] .lq-tab-lens.lq-glass,
+.lq-segmented[data-plain][data-lifted][data-bends] .lq-tab-lens.lq-glass {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   background-color: var(--lq-segment-lens);

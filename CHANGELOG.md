@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.4 (2026-12-08)
+
+### Segmented control
+
+- 0.5.3's light-page look is kept to plain pages, with nothing marked behind the control (`data-plain`): over a picture on a light page the lens bends the track and the picture again, as in 0.5.2.
+- Settled, the selected label on a light page is drawn in full again: 0.5.3 left the lens's white fill over it, greying it.
+- Whether it's on a plain page is read as it mounts and after each render, so the track's tint is right before the first hold.
+
 ## 0.5.3 (2026-12-08)
 
 ### Light mode
