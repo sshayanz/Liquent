@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.2 (2026-12-08)
+
+### Light mode
+
+- A held tab bar's or segmented control's lens on a light page with nothing marked behind it is clear glass in Safari and every iPhone browser, as iOS 27's is over a light bar. It drew the bar and the page round it, bent, which read as a grey ring round a pill inside the lens.
+- A lifted lens splits its labels into colours by iOS's own 2 to 3px, not twice that: the fringe at its rim is faint, not a rainbow.
+
+### Site
+
+- The first page is laid out as Apple's product pages are: the headline centred over the picture with the glass live under it, large centred section headings and pictures on soft tiles.
+
 ## 0.5.1 (2026-12-06)
 
 ### Speed

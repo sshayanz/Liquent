@@ -435,7 +435,7 @@ test("a lifted tab bar lens splits its labels into colours as ink, drawn with no
     // Softened at the rim, and red bends further than blue.
     expect(filter.querySelector("feGaussianBlur")).not.toBeNull();
     const scales = [...filter.querySelectorAll("feDisplacementMap")].map((map) => Number(map.getAttribute("scale")));
-    expect(scales[0]! / scales[4]!).toBeCloseTo(1.8);
+    expect(scales[0]! / scales[4]!).toBeCloseTo(1.4);
     fireEvent.pointerUp(window, pointer);
     expect(lensed[0]!.style.filter).toBe("");
   }

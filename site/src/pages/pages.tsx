@@ -128,7 +128,7 @@ function Introduction() {
     <article className="page page-home">
       <Hero />
       <Fidelity />
-      <h2>{T("Play with the lens")}</h2>
+      <h2 className="home-head">{T("Play with the lens")}</h2>
       {/* The examples' sources come apart from the page: the rest of it shows meanwhile. */}
       <Suspense fallback={<div style={{ minHeight: 520 }} />}>
         <LensDemo />
@@ -142,8 +142,8 @@ function Fidelity() {
   const T = useT();
   return (
     <section className="fidelity">
-      <h2 id="ios-27">{T("Modelled on iOS 27, frame by frame")}</h2>
-      <p>
+      <h2 id="ios-27" className="home-head">{T("Modelled on iOS 27, frame by frame")}</h2>
+      <p className="home-lead">
         <Md text="Liquent follows Apple's Liquid Glass design as iOS 27 draws it. Its tab bar and segmented control weren't drawn by eye: they were measured from screen recordings of iOS 27.2, frame by frame, and fitted to them." />
       </p>
       <figure className="fidelity-figure">
@@ -152,18 +152,20 @@ function Fidelity() {
           <Md text="**The curve of the bend.** Through the lifted lens, iOS draws the bar a tenth thinner. How far it pulls at each depth into the lens was read off the recordings and fitted by least squares: nothing at the rim, the most at 9% of the lens's height, gone by 21%." />
         </figcaption>
       </figure>
-      <figure className="fidelity-figure">
-        <img src="/fidelity/lift.webp" alt={T("The tab bar's lens lifting, in six frames.")} loading="lazy" />
-        <figcaption>
-          <Md text="**The lift, frame by frame.** Held, the selection rises into a lens: it grows, magnifies the label under it 1.2 times, and bends the bar behind it, the bend growing as it lifts so it never switches on at a visible strength." />
-        </figcaption>
-      </figure>
-      <figure className="fidelity-figure">
-        <img src="/fidelity/browsers.webp" alt={T("The same lens in Chrome and in Safari.")} loading="lazy" />
-        <figcaption>
-          <Md text="**In every browser.** Chrome bends what's behind glass with an SVG filter. Safari, and every browser on iPhone, can't, so there the lens draws the bend itself with WebGL. The two are checked against each other on every change." />
-        </figcaption>
-      </figure>
+      <div className="fidelity-grid">
+        <figure className="fidelity-figure">
+          <img src="/fidelity/lift.webp" alt={T("The tab bar's lens lifting, in six frames.")} loading="lazy" />
+          <figcaption>
+            <Md text="**The lift, frame by frame.** Held, the selection rises into a lens: it grows, magnifies the label under it 1.2 times, and bends the bar behind it, the bend growing as it lifts so it never switches on at a visible strength." />
+          </figcaption>
+        </figure>
+        <figure className="fidelity-figure">
+          <img src="/fidelity/browsers.webp" alt={T("The same lens in Chrome and in Safari.")} loading="lazy" />
+          <figcaption>
+            <Md text="**In every browser.** Chrome bends what's behind glass with an SVG filter. Safari, and every browser on iPhone, can't, so there the lens draws the bend itself with WebGL. The two are checked against each other on every change." />
+          </figcaption>
+        </figure>
+      </div>
       <p className="fidelity-note">
         <Md text="Liquent is an independent project, not made or endorsed by Apple. Liquid Glass and iOS are Apple's trademarks." />
       </p>

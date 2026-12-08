@@ -85,9 +85,9 @@ const LANDS = 0.85;
 // as iOS 26.1's tab bar lens does, measured at 3x through gradient and dot
 // icons: what's 11px in is drawn out to the rim, pulled 7px at the edge, so
 // what crosses the rim smears along it, softened, and split into colours,
-// red furthest out. The split is twice iOS's 2 to 3px, and softened as far,
-// so its colours run into each other as a rainbow that's seen at a bar's own
-// size. The labels are ink (see lens.ts), so black and white labels split
+// red furthest out. The split is iOS's own, 2 to 3px: twice that ran into a
+// rainbow over the label, far louder than iOS's faint fringe. The labels
+// are ink (see lens.ts), so black and white labels split
 // too. No dome, no splay. It casts no light of its own: iOS 27's lens is lit
 // along its top and bottom only, by its rim (see .lq-tab-rim in styles.css),
 // and its light lifts and settles with it.
@@ -95,7 +95,7 @@ const LANDS = 0.85;
 const LENS: LensOptions = {
   strength: 0.2,
   strengthProperty: "--lq-tab-bend",
-  dispersion: 4,
+  dispersion: 2,
   dispersionProperty: "--lq-tab-dispersion",
   depth: 4,
   dome: 0,
@@ -196,9 +196,12 @@ function drawnBackdrop(bar: HTMLElement, lens: HTMLElement, glass: HTMLElement, 
   if (!drawsLens()) return null;
   let over: HTMLElement | null = null;
   let drawn: ReturnType<typeof createDrawnLens> | null = null;
+  // Whether this lift keeps the lens's fill rather than drawing a bend.
+  let kept = false;
   const drop = () => {
     drawn?.destroy();
     drawn = over = null;
+    kept = false;
     bar.removeAttribute("data-bends");
   };
   return {
@@ -207,7 +210,7 @@ function drawnBackdrop(bar: HTMLElement, lens: HTMLElement, glass: HTMLElement, 
       // layer on the panel, which a drawing of it can't match closely enough:
       // where the drawn bend faded into the lens's clear middle, it showed a
       // darker ring, a pill inside the lens. There the lens keeps its fill.
-      if (amount > 0 && !drawn) {
+      if (amount > 0 && !drawn && !kept) {
         const behind = findBackdrop(glass);
         if (behind !== over) drop();
         const between = behind ? glassBetween(bar, behind) : null;
@@ -215,6 +218,12 @@ function drawnBackdrop(bar: HTMLElement, lens: HTMLElement, glass: HTMLElement, 
           over = behind;
           drawn = createDrawnLens(lens, behind, options, () => [...between, glass]);
           bar.setAttribute("data-bends", "");
+        } else if (!behind && bar.hasAttribute("data-light")) {
+          // Nothing marked behind it on a light page: a drawing of the bar
+          // and the page round it, bent, read as a grey ring round a pill
+          // inside the lens in Safari, nothing like iOS's clear lens over a
+          // light bar. There the lens keeps its fill, as clear as iOS's.
+          kept = true;
         } else if (!behind) {
           // Nothing marked behind it, as on most pages: Safari can't bend the
           // page itself, so the lens draws the page round the bar, and the
@@ -226,7 +235,7 @@ function drawnBackdrop(bar: HTMLElement, lens: HTMLElement, glass: HTMLElement, 
       }
       drawn?.update(amount);
       // Settled, it lets go, and looks again at the next lift.
-      if (amount <= 0 && drawn) drop();
+      if (amount <= 0 && (drawn || kept)) drop();
     },
     refit: () => drawn?.refit(),
     destroy: drop,
