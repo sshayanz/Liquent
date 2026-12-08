@@ -161,7 +161,7 @@ const fa: Record<string, string> = {
  "Liquid Glass for React": "Liquid Glass برای React",
  "Marks an action that deletes or can't be undone.": "کاری را علامت می‌زند که چیزی را حذف می‌کند یا برگشت‌پذیر نیست.",
  "Marks the open row yourself, in place of value. Also on SidebarMenuSubButton.": "ردیف باز را خودتان علامت بزنید، به‌جای value. روی SidebarMenuSubButton هم هست.",
- "Modelled on iOS 27, frame by frame": "بر اساس iOS 27، فریم به فریم",
+ "Modelled on iOS 27, frame by frame": "بر اساس iOS 27، فریم به فریم",
  "More about it, under the title.": "توضیح بیشتر، زیر عنوان.",
  "Name a part to convert only that: `/liquent convert the settings page`. Read the diff as you would any other change.": "برای تبدیل فقط یک بخش، اسمش را ببرید: `/liquent convert the settings page`. diff را مثل هر تغییر دیگری بخوانید.",
  "Names the menu.": "منو را نام‌گذاری می‌کند.",
@@ -406,7 +406,8 @@ const fa: Record<string, string> = {
  "What goes in items": "چه چیزهایی در items می‌آید",
  "**A list of buttons** becomes one group, on one piece of glass. Each button has a `label` and an `icon`, and `onSelect` for what it does. Give it `href` to make it a link, `disabled` to turn it off, and `pressed` to show it as on.": "**یک لیست از دکمه‌ها** یک گروه می‌شود، روی یک تکه شیشه. هر دکمه یک `label` و یک `icon` دارد، و `onSelect` برای کاری که انجام می‌دهد. با `href` لینک می‌شود، با `disabled` غیرفعال، و با `pressed` روشن نشان داده می‌شود.",
  "**`\"spacer\"`** pushes everything after it to the far end of the bar.": "**`\"spacer\"`** هرچه بعد از آن است را به انتهای نوار هل می‌دهد.",
- "**Anything else**, such as a `ToolbarTitle` or a `SearchField`, sits in the bar as it is, at the same height as the buttons.": "**هر چیز دیگری**، مثل `ToolbarTitle` یا `SearchField`، همان‌طور که هست در نوار می‌نشیند، هم‌ارتفاع دکمه‌ها."
+ "**Anything else**, such as a `ToolbarTitle` or a `SearchField`, sits in the bar as it is, at the same height as the buttons.": "**هر چیز دیگری**، مثل `ToolbarTitle` یا `SearchField`، همان‌طور که هست در نوار می‌نشیند، هم‌ارتفاع دکمه‌ها.",
+ "**Performance.** Glass bends, frosts and lights what's behind it on every frame, which takes a lot of processing. On older or low-end phones it may not run smoothly: it runs best on an iPhone 11 or newer, or a phone of the same class.": "**عملکرد.** شیشه در هر فریم پشت خودش را خم، مات و روشن می‌کند و این کار پردازش زیادی می‌خواهد. روی گوشی‌های قدیمی یا ضعیف ممکن است روان اجرا نشود: بهترین عملکرد روی آیفون ۱۱ و جدیدتر، یا گوشی‌های هم‌رده‌ی آن است."
 };
 
 export default fa;

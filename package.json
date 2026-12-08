@@ -1,6 +1,6 @@
 {
   "name": "liquent",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "description": "Liquid Glass for the web: Apple-style iOS 26 and iOS 27 glass UI components for React, with right-to-left and Persian support.",
   "keywords": [
     "liquid glass",

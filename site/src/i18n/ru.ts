@@ -362,7 +362,8 @@ const ru: Record<string, string> = {
  "What goes in items": "Что входит в items",
  "**A list of buttons** becomes one group, on one piece of glass. Each button has a `label` and an `icon`, and `onSelect` for what it does. Give it `href` to make it a link, `disabled` to turn it off, and `pressed` to show it as on.": "**Список кнопок** становится одной группой на одном куске стекла. У каждой кнопки есть `label` и `icon`, а `onSelect` — то, что она делает. С `href` она станет ссылкой, с `disabled` — выключенной, с `pressed` — показанной включённой.",
  "**`\"spacer\"`** pushes everything after it to the far end of the bar.": "**`\"spacer\"`** отодвигает всё, что после него, в дальний конец панели.",
- "**Anything else**, such as a `ToolbarTitle` or a `SearchField`, sits in the bar as it is, at the same height as the buttons.": "**Всё остальное**, например `ToolbarTitle` или `SearchField`, стоит на панели как есть, той же высоты, что и кнопки."
+ "**Anything else**, such as a `ToolbarTitle` or a `SearchField`, sits in the bar as it is, at the same height as the buttons.": "**Всё остальное**, например `ToolbarTitle` или `SearchField`, стоит на панели как есть, той же высоты, что и кнопки.",
+ "**Performance.** Glass bends, frosts and lights what's behind it on every frame, which takes a lot of processing. On older or low-end phones it may not run smoothly: it runs best on an iPhone 11 or newer, or a phone of the same class.": "**Производительность.** Стекло в каждом кадре изгибает, размывает и подсвечивает то, что за ним, а это требует много вычислений. На старых или слабых телефонах оно может работать не плавно: лучше всего — на iPhone 11 и новее или телефонах того же класса."
 };
 
 export default ru;

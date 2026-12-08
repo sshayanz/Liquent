@@ -362,7 +362,8 @@ const de: Record<string, string> = {
  "What goes in items": "Was in items gehört",
  "**A list of buttons** becomes one group, on one piece of glass. Each button has a `label` and an `icon`, and `onSelect` for what it does. Give it `href` to make it a link, `disabled` to turn it off, and `pressed` to show it as on.": "**Eine Liste von Tasten** wird eine Gruppe auf einem Stück Glas. Jede Taste hat ein `label` und ein `icon` und `onSelect` für das, was sie tut. Mit `href` wird sie ein Link, mit `disabled` ausgeschaltet, mit `pressed` als eingeschaltet gezeigt.",
  "**`\"spacer\"`** pushes everything after it to the far end of the bar.": "**`\"spacer\"`** schiebt alles danach ans andere Ende der Leiste.",
- "**Anything else**, such as a `ToolbarTitle` or a `SearchField`, sits in the bar as it is, at the same height as the buttons.": "**Alles andere**, etwa ein `ToolbarTitle` oder ein `SearchField`, sitzt so in der Leiste, in der Höhe der Tasten."
+ "**Anything else**, such as a `ToolbarTitle` or a `SearchField`, sits in the bar as it is, at the same height as the buttons.": "**Alles andere**, etwa ein `ToolbarTitle` oder ein `SearchField`, sitzt so in der Leiste, in der Höhe der Tasten.",
+ "**Performance.** Glass bends, frosts and lights what's behind it on every frame, which takes a lot of processing. On older or low-end phones it may not run smoothly: it runs best on an iPhone 11 or newer, or a phone of the same class.": "**Leistung.** Glas biegt, mattiert und beleuchtet in jedem Frame, was dahinter liegt, und das kostet viel Rechenleistung. Auf älteren oder schwächeren Handys läuft es womöglich nicht flüssig: am besten läuft es auf einem iPhone 11 oder neuer oder einem Handy derselben Klasse."
 };
 
 export default de;

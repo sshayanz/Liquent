@@ -142,6 +142,9 @@ function Fidelity() {
   const T = useT();
   return (
     <section className="fidelity">
+      <p className="device-note">
+        <Md text="**Performance.** Glass bends, frosts and lights what's behind it on every frame, which takes a lot of processing. On older or low-end phones it may not run smoothly: it runs best on an iPhone 11 or newer, or a phone of the same class." />
+      </p>
       <h2 id="ios-27" className="home-head">{T("Modelled on iOS 27, frame by frame")}</h2>
       <p className="home-lead">
         <Md text="Liquent follows Apple's Liquid Glass design as iOS 27 draws it. Its tab bar and segmented control weren't drawn by eye: they were measured from screen recordings of iOS 27.2, frame by frame, and fitted to them." />
@@ -191,6 +194,9 @@ export function Settings() {
 }`}</Code>
       <p>
         <Md text="Requires React 18 or later. Works with any bundler and with server rendering." />
+      </p>
+      <p className="device-note">
+        <Md text="**Performance.** Glass bends, frosts and lights what's behind it on every frame, which takes a lot of processing. On older or low-end phones it may not run smoothly: it runs best on an iPhone 11 or newer, or a phone of the same class." />
       </p>
       <h2>{T("Dark mode")}</h2>
       <p>

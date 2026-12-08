@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.3 (2026-12-08)
+
+### Light mode
+
+- A segmented control's track is tinted grey on a light page, as UIKit's is: clear, it was lost on a white page, with only its labels left.
+- Held on a light page, a segmented control's lens is a brighter bubble over the track, in every browser. Bending the grey track in from past its rim showed a grey pill inside a white ring.
+
+### Site
+
+- The first page and the installation page say what the glass asks of a phone: it runs best on an iPhone 11 or newer, or a phone of the same class.
+
 ## 0.5.2 (2026-12-08)
 
 ### Light mode

@@ -1053,6 +1053,27 @@ code {
   margin-top: 40px;
 }
 
+/* A note on what the glass asks of a phone, on the first page and with the
+   installation: a soft tile, as Apple sets its footnotes apart. */
+.page .device-note {
+  margin: 28px 0 0;
+  padding: 16px 20px;
+  border-radius: 18px;
+  background: var(--subtle);
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.page .device-note strong {
+  color: var(--fg);
+  font-weight: 600;
+}
+.page .fidelity > .device-note:first-child {
+  max-width: 44em;
+  margin: 24px auto 0;
+  text-align: center;
+}
+
 /* The first page's account of how the glass was matched to iOS 27. */
 .fidelity-figure {
   margin: 0;
