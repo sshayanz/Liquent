@@ -148,7 +148,17 @@ Mark the picture, video or `<canvas>` your glass sits over, and every browser be
 <img src="/wallpaper.jpg" alt="" data-liquent-backdrop />
 ```
 
-Chrome bends anything behind glass, marked or not. Safari can't bend a page's own content, so there glass over unmarked content is frosted, and a held tab bar or segmented control draws the page round it into its lens and bends that. A canvas you draw on is followed frame by frame.
+Chrome bends anything behind glass, marked or not. Safari can't bend a page's own content, so there glass over unmarked content is frosted, and a held tab bar or segmented control draws the page round it into its lens and bends that. On a plain light page, as iOS's own look there, a held tab bar's lens is clear glass and a segmented control's a bright bubble over a grey track. A canvas you draw on is followed frame by frame.
+
+### Performance
+
+At rest nothing runs: once the page has settled, no frames are asked for. The work comes first: each piece of glass is fitted (its shape, rim and maps) and the first lift is rehearsed while the page is idle, so the first press is smooth. Bending and frosting what's behind glass on every frame of a drag takes real processing, so it runs best on an iPhone 11 or newer, or a phone of the same class; older or low-end phones may not keep up.
+
+With every component, the library is about 67 kB of script and 25 kB of styles, compressed. Bundlers keep only the components you import: a `Switch` alone is about 20 kB of script. The styles come whole.
+
+## Why Liquent.
+
+Most Liquid Glass libraries for the web are one effect in one wrapper, and most of those show no refraction at all in Safari. Liquent is a component library: 34 controls that bend what's behind them in Chrome and, drawn with WebGL, in Safari and every iPhone browser; the held lens of iOS's tab bar, segmented control, switch and slider, measured from iOS 27 recordings; and right-to-left layout throughout. See [ROADMAP.md](ROADMAP.md) for how it compares and what's still missing.
 
 ## Thoughtful details.
 

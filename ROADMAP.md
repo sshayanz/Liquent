@@ -6,25 +6,28 @@ Measurements behind each item are in [research/](research/).
 
 ## Where the web stands
 
-Most Liquid Glass libraries for the web are an effect, not a design system:
+Checked December 2026. Most Liquid Glass libraries for the web are an effect, not a design system:
 
 | Library | What it is | What it lacks |
 | --- | --- | --- |
-| liquid-glass-react | One React wrapper: SVG displacement, chromatic aberration, elasticity | Safari and Firefox get no refraction; no components |
-| liquidGL | WebGL, one shared canvas behind the page | Glass must sit on one layer; no components |
-| liquid-dom | WebGPU renderer driven by the DOM | Chrome only; no components |
-| liquidglass (ybouane) | WebGL with Fresnel lighting | An effect; no components |
-| @ios27_design_system/react | Components styled after iOS 27 | No lens gestures or right-to-left support that we found |
+| liquid-glass-react (rdev) | One React wrapper: SVG displacement, chromatic aberration, elasticity. The best known by far (about 6.8k stars, about 12k downloads a week). | Safari and Firefox get no displacement; no components |
+| liquid-dom | WebGPU renderer driven by the DOM (about 2.6k stars) | Needs WebGPU; no components |
+| liquidGL | WebGL, one shared canvas, a rasterised snapshot of the page | Glass on fixed-position elements; no components |
+| liquidglass (ybouane), liquid-glass-js | WebGL with refraction and lighting | An effect; no components |
+| Glisse (0kzh) | iOS 26 Liquid Glass for the web, the code Liquent grew from | Fewer components; no right to left |
+| @zakisheriff/liquid-glass, glassyui, open-glass-ui and others | React components styled after iOS 26 | SVG filters or blur only: no refraction in Safari, no held lens, no right-to-left work that we found |
 
-Not one of them has iOS's gestures: a lens you hold and drag, morphs between shapes, a bar that minimises on scroll. Not one of them works right to left, or covers macOS.
+Not one of them has iOS's held lens (a selection you hold, drag and let settle), and not one works right to left.
 
-What Liquent already has and these don't:
+What Liquent has and these don't:
 
-- refraction in every browser, with WebGL drawing for Safari;
-- more than 20 components;
-- the lens gestures of iOS;
-- right-to-left support and Persian search;
-- form support and Display P3.
+- refraction in Chrome and, drawn with WebGL, in Safari and every iPhone browser;
+- 34 components, with forms, keyboard support and native dialogs;
+- the lens gestures of iOS, measured from iOS 27 screen recordings;
+- right-to-left layout, Persian search and four documented languages;
+- Display P3, Reduce Motion, Reduce Transparency and Increase Contrast.
+
+What it doesn't have yet: their reach. liquid-glass-react's downloads come from being first and simple: one wrapper, one prop. Liquent's case has to be made in its docs and demos.
 
 ## Known weaknesses
 
@@ -39,13 +42,14 @@ Fixed since 0.2.0:
 
 Still open:
 
-1. **Over plain page content in Safari** the lens can't bend what's behind it, since a page can't read its own pixels there; it keeps a fill instead. Only a marked picture is bent.
+1. **Over plain page content in Safari** a page can't read its own pixels. A held tab bar or segmented control draws the page round it and bends that (0.5.0); on a plain light page its lens is clear or a bright bubble instead (0.5.2 to 0.5.5). Other glass over unmarked content is frosted, not bent.
 2. **Segmented control's smear:** what crosses its lens's rim is smeared a little narrower and lighter than iOS's. Its dark look isn't measured yet.
 3. **Light page bands:** iOS greys the bands a little toward the bar's edge, and Liquent doesn't yet.
 4. **Screenshot tests against iOS:** CI compares Chromium with WebKit, not yet with stored iOS references.
-5. **Performance on phones:** each frame of a drag rebuilds the label lens's filter. It needs measuring on a mid-range Android phone and an iPhone.
+5. **Performance on phones:** at rest nothing runs (no frames are asked for once the page has settled). The cost is up front: fitting each piece of glass (its shape, rim and maps) and rehearsing the first lift take the main thread for a few seconds after load on a slow phone. It runs best on an iPhone 11 or newer, or a phone of the same class, as the docs say. Measuring on a mid-range Android phone is still to do.
+6. **One stylesheet for everything:** the styles (about 25 kB compressed) come whole with any component. Scripts are tree-shaken; styles aren't yet.
 
-## Next (0.3)
+## Next
 
 - [x] Tab bar: magnify under the lens, grow while held, carry the lens on a tap.
 - [ ] **Tab bar accessory**: a glass capsule above the bar (Now Playing), with the same width and an 8 pt gap.
@@ -56,7 +60,7 @@ Still open:
 - [ ] **Toolbar select mode**: a toolbar that morphs into a different set of actions.
 - [ ] Slider and switch lens, matched side by side against Settings: lens size, rim, release timing.
 
-## Then (0.4)
+## Then
 
 - [ ] **Control Center kit**:
   - module grid;
@@ -66,7 +70,7 @@ Still open:
   - open and close animation.
 - [ ] Sheet detents with the glass thickening as the sheet rises.
 - [ ] Scroll-edge effect: content blurring and fading under bars.
-- [ ] Clear and Tinted glass settings, and Reduce Transparency.
+- [x] Clear and Tinted glass settings, and Reduce Transparency.
 
 ## macOS 26 (Tahoe)
 

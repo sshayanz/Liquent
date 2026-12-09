@@ -11,6 +11,25 @@ export default defineConfig({
   plugins: [
     react(),
     {
+      // The first page's picture is what's painted largest: asked for in the
+      // page itself, it loads alongside the scripts rather than after them.
+      // The same set and sizes as the page asks for (see wallpaper.tsx), so
+      // it's fetched once.
+      name: "hero-preloaded",
+      apply: "build",
+      transformIndexHtml: {
+        order: "post",
+        handler(html, { bundle }) {
+          const names = Object.keys(bundle ?? {});
+          const small = names.find((name) => /\/ocean-1280-[\w-]+\.webp$/.test(name));
+          const large = names.find((name) => /\/ocean-[\w-]+\.webp$/.test(name) && !/-1280-|-thumb-/.test(name));
+          if (!small || !large) return html;
+          const link = `<link rel="preload" as="image" type="image/webp" imagesrcset="/${small} 1280w, /${large} 1920w" imagesizes="100vw" fetchpriority="high" />`;
+          return html.replace("</head>", `    ${link}\n  </head>`);
+        },
+      },
+    },
+    {
       // The library adds its styles as it's imported. A build that has shaken that out as unused shows bare controls.
       name: "styles-kept",
       apply: "build",
