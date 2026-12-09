@@ -1,0 +1,99 @@
+
+== chromium plain
+  opening fps:   10 12 14 16 12 10 10 10 10 12 8 14
+  at rest:       9 fps, long 16, worst 133ms, asked 9/s, busy 3% (script 1%, style 1%, layout 0%) [next×17]
+  scrolling:     53 fps, long 21, worst 333ms, asked 3/s, busy 20% (script 1%, style 1%, layout 0%) [next×9]
+  tab bar held:  27 fps, long 50, worst 50ms, asked 27/s, busy 30% (script 2%, style 3%, layout 0%) [tick$2×54]
+  held:          bends=true drawn=false
+  after lift:    54 fps, long 8, worst 50ms, asked 62/s, busy 7% (script 1%, style 2%, layout 0%) [next×54 tick$1×21 tick$2×18]
+  segment held:  22 fps, long 42, worst 150ms, asked 22/s, busy 78% (script 1%, style 2%, layout 0%) [tick$2×43]
+  switches:      16 fps, long 26, worst 117ms, asked 16/s, busy 3% (script 1%, style 0%, layout 0%) [tick$2×17 next×11 sync×3]
+  slider drag:   20 fps, long 37, worst 117ms, asked 21/s, busy 68% (script 12%, style 1%, layout 1%) [tick$1×40 tick$2×2]
+  menu:          9 fps, long 13, worst 667ms, asked 8/s, busy 4% (script 1%, style 1%, layout 0%) [next×9 tick$2×6 find×1]
+  sheet:         8 fps, long 18, worst 500ms, asked 8/s, busy 15% (script 1%, style 1%, layout 0%) [tick$2×11 next×9 find×1]
+  idle:          10 fps, long 17, worst 150ms, asked 7/s, busy 2% (script 1%, style 1%, layout 0%) [next×14]
+  js scrolling:  getBoundingClientRect 12, setProperty 5, (anonymous) 2, removeProperty 2, measure 2, setAttribute 2, SyntheticBaseEvent 1, render 1
+  js segment:    getBoundingClientRect 56, setProperty 10, (anonymous) 8, paint 4, render 3, setAttribute 3, removeProperty 3, requestAnimationFrame 1
+  js slider:     transferToImageBitmap 47, getBoundingClientRect 37, setProperty 31, (anonymous) 11, draw 7, shapeOf 6, fit 3, getPropertyValue 3
+  new screen:    56 fps, long 3, worst 83ms, asked 0/s, busy 1% (script 0%, style 0%, layout 0%)
+
+== chromium picture
+  opening fps:   8 6 48 36 42 54 34 60 60 60 60 60
+  at rest:       61 fps, long 0, worst 17ms, asked 0/s, busy 1% (script 0%, style 0%, layout 0%)
+  scrolling:     54 fps, long 19, worst 217ms, asked 106/s, busy 57% (script 53%, style 1%, layout 1%) [ask×161 tick$1×158]
+  tab bar held:  51 fps, long 12, worst 83ms, asked 120/s, busy 39% (script 26%, style 5%, layout 0%) [ask×87 tick$1×78 tick$2×74]
+  held:          bends=true drawn=false
+  after lift:    54 fps, long 8, worst 50ms, asked 63/s, busy 30% (script 26%, style 1%, layout 0%) [tick$1×48 ask×28 tick$2×19]
+  segment held:  26 fps, long 47, worst 67ms, asked 78/s, busy 29% (script 15%, style 3%, layout 0%) [ask×52 tick$1×52 tick$2×52]
+  switches:      60 fps, long 0, worst 17ms, asked 131/s, busy 5% (script 3%, style 0%, layout 0%) [tick$1×98 ask×90 tick$2×70]
+  slider drag:   60 fps, long 0, worst 17ms, asked 69/s, busy 16% (script 10%, style 1%, layout 1%) [tick$1×64 ask×58 tick$2×16]
+  menu:          54 fps, long 10, worst 67ms, asked 114/s, busy 37% (script 31%, style 3%, layout 0%) [tick$1×104 ask×88 tick$2×36]
+  sheet:         59 fps, long 1, worst 67ms, asked 124/s, busy 16% (script 10%, style 3%, layout 0%) [ask×120 tick$1×115 tick$2×73]
+  idle:          60 fps, long 0, worst 17ms, asked 0/s, busy 1% (script 0%, style 0%, layout 0%)
+  js scrolling:  transferToImageBitmap 2957, draw 161, getBoundingClientRect 21, shapeOf 17, (anonymous) 9, placed 7, transferFromImageBitmap 7, setProperty 5
+  js segment:    transferToImageBitmap 313, getBoundingClientRect 84, draw 64, setProperty 10, placed 10, (anonymous) 8, paint 4, removeProperty 3
+  js slider:     transferToImageBitmap 45, setProperty 29, getBoundingClientRect 28, draw 26, (anonymous) 8, placed 6, getPropertyValue 5, shapeOf 4
+  new screen:    60 fps, long 0, worst 17ms, asked 23/s, busy 2% (script 1%, style 0%, layout 0%) [tick$1×28 ask×28 tick$2×1]
+
+== chromium fa
+  opening fps:   14 14 16 16 12 10 10 10 10 10 10 14
+  at rest:       9 fps, long 16, worst 133ms, asked 9/s, busy 3% (script 1%, style 1%, layout 0%) [next×17]
+  scrolling:     53 fps, long 20, worst 333ms, asked 3/s, busy 20% (script 1%, style 1%, layout 0%) [next×10]
+  tab bar held:  27 fps, long 50, worst 50ms, asked 27/s, busy 30% (script 2%, style 3%, layout 0%) [tick$2×54]
+  held:          bends=true drawn=false
+  after lift:    54 fps, long 9, worst 33ms, asked 62/s, busy 7% (script 1%, style 2%, layout 0%) [next×54 tick$1×21 tick$2×18]
+  segment held:  22 fps, long 42, worst 150ms, asked 22/s, busy 75% (script 1%, style 2%, layout 0%) [tick$2×43]
+  switches:      13 fps, long 23, worst 117ms, asked 15/s, busy 4% (script 1%, style 0%, layout 0%) [tick$2×18 next×8 sync×3]
+  slider drag:   20 fps, long 37, worst 117ms, asked 21/s, busy 66% (script 12%, style 1%, layout 1%) [tick$1×40 tick$2×2]
+  menu:          10 fps, long 14, worst 550ms, asked 8/s, busy 3% (script 1%, style 1%, layout 0%) [next×9 tick$2×6 find×1]
+  sheet:         8 fps, long 19, worst 417ms, asked 8/s, busy 12% (script 1%, style 1%, layout 0%) [tick$2×11 next×7 find×1]
+  idle:          7 fps, long 13, worst 167ms, asked 6/s, busy 3% (script 1%, style 1%, layout 0%) [next×11]
+  js scrolling:  SyntheticBaseEvent 2, (anonymous) 1, next 1, requestAnimationFrame 1, batchedUpdates$1 1, dispatchEvent 0
+  js segment:    getBoundingClientRect 44, setProperty 5, (anonymous) 5, render 3, setAttribute 3, removeProperty 3, matchMedia 2, f 2
+  js slider:     transferToImageBitmap 53, getBoundingClientRect 37, setProperty 33, (anonymous) 9, shapeOf 8, draw 8, getPropertyValue 5, paintRim 3
+  new screen:    58 fps, long 2, worst 67ms, asked 0/s, busy 1% (script 0%, style 0%, layout 0%)
+
+== webkit plain
+  opening fps:   6 2 0 4 14 14 18 8 6 10 8 8
+  at rest:       9 fps, long 14, worst 256ms, asked 8/s [next×15 find×1]
+  scrolling:     34 fps, long 18, worst 716ms, asked 5/s [next×16]
+  tab bar held:  43 fps, long 12, worst 120ms, asked 18/s [next×21 tick$2×14]
+  held:          bends=false drawn=false
+  after lift:    45 fps, long 5, worst 101ms, asked 45/s [next×42 tick$1×21 tick$2×5]
+  segment held:  39 fps, long 6, worst 256ms, asked 3/s [tick$2×5]
+  switches:      26 fps, long 23, worst 139ms, asked 14/s [tick$2×21 next×4 sync×3]
+  slider drag:   23 fps, long 4, worst 770ms, asked 18/s [tick$1×33 tick$2×2]
+  menu:          6 fps, long 10, worst 336ms, asked 9/s [tick$2×9 next×8 find×1]
+  sheet:         4 fps, long 9, worst 596ms, asked 8/s [next×11 tick$2×8 find×1]
+  idle:          41 fps, long 7, worst 118ms, asked 3/s [next×6]
+  new screen:    44 fps, long 5, worst 372ms, asked 7/s [next×12 tick$1×5 tick$2×1]
+
+== webkit picture
+  opening fps:   4 2 2 24 40 14 14 12 12 6 16 10
+  at rest:       12 fps, long 22, worst 126ms, asked 37/s [tick$1×24 ask×24 next×23]
+  scrolling:     26 fps, long 51, worst 471ms, asked 56/s [ask×77 tick$1×77 tick×8]
+  tab bar held:  37 fps, long 12, worst 128ms, asked 90/s [tick×72 ask×41 tick$1×36]
+  held:          bends=true drawn=true
+  after lift:    45 fps, long 10, worst 152ms, asked 103/s [tick$1×68 ask×56 next×21]
+  segment held:  42 fps, long 10, worst 129ms, asked 72/s [tick×82 tick$1×37 ask×16]
+  switches:      47 fps, long 10, worst 102ms, asked 133/s [tick$1×92 ask×91 tick$2×69]
+  slider drag:   51 fps, long 4, worst 238ms, asked 35/s [tick$1×34 ask×33 tick$2×3]
+  menu:          3 fps, long 4, worst 778ms, asked 10/s [tick$2×6 ask×5 tick$1×5]
+  sheet:         6 fps, long 14, worst 758ms, asked 21/s [ask×15 tick$1×15 tick$2×11]
+  idle:          18 fps, long 30, worst 113ms, asked 56/s [tick$1×36 ask×36 next×28]
+  new screen:    42 fps, long 19, worst 368ms, asked 46/s [tick$1×52 next×33 ask×29]
+
+== webkit fa
+  opening fps:   6 2 10 14 14 12 0 0 12 10 8 8
+  at rest:       10 fps, long 15, worst 194ms, asked 9/s [next×16 find×1]
+  scrolling:     34 fps, long 19, worst 165ms, asked 5/s [next×16]
+  tab bar held:  43 fps, long 11, worst 120ms, asked 18/s [next×21 tick$2×15]
+  held:          bends=false drawn=false
+  after lift:    51 fps, long 5, worst 99ms, asked 48/s [next×42 tick$1×21 tick$2×9]
+  segment held:  29 fps, long 8, worst 291ms, asked 3/s [tick$2×6]
+  switches:      22 fps, long 20, worst 284ms, asked 12/s [tick$2×19 sync×3 next×2]
+  slider drag:   50 fps, long 4, worst 93ms, asked 18/s [tick$1×33 tick$2×2]
+  menu:          6 fps, long 11, worst 304ms, asked 9/s [tick$2×9 next×8 find×1]
+  sheet:         6 fps, long 13, worst 438ms, asked 7/s [tick$2×12 next×5 find×1]
+  idle:          22 fps, long 12, worst 120ms, asked 6/s [next×11]
+  new screen:    46 fps, long 4, worst 363ms, asked 7/s [next×12 tick$1×5 tick$2×1]

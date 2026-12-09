@@ -1,0 +1,11 @@
+tab warning: [.WebGL-0x256c024ed200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+tab warning: [.WebGL-0x256c024ed200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+tab warning: [.WebGL-0x256c024ed200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+tab warning: [.WebGL-0x256c024ed200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+tab held: bends=true drawn=false
+seg held: bends=true drawn=false
+hero-seg held: bends=true drawn=false
+tab-plain held: bends=true drawn=false
+seg-plain held: bends=true drawn=false
+seg-sand held: bends=true drawn=false
+seg-white held: bends=true drawn=false

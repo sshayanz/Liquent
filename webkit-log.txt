@@ -1,0 +1,7 @@
+tab held: bends=true drawn=true
+seg held: bends=true drawn=true
+hero-seg held: bends=false drawn=false
+tab-plain held: bends=false drawn=false
+seg-plain held: bends=false drawn=false
+seg-sand held: bends=true drawn=true
+seg-white held: bends=false drawn=false
