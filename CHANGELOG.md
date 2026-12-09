@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.5.6 (2026-12-08)
+
+### Docs
+
+- The README says what the library costs: nothing at rest, its work up front, and its size (about 67 kB of script and 25 kB of styles compressed with every component; a `Switch` alone about 20 kB of script). It says which phones it runs best on, and how it compares with other Liquid Glass libraries.
+- The roadmap's comparison is brought up to date (December 2026), and its open issues with it.
+
+### Site
+
+- The first page's picture is asked for in the page itself, so it loads alongside the scripts rather than after them.
+- The pictures on the first page are given their sizes, so nothing moves as they load.
+- "In every browser" no longer says Chrome and Safari are compared on every change: they're compared in screenshots of both.
+
 ## 0.5.5 (2026-12-08)
 
 ### Segmented control

@@ -150,22 +150,22 @@ function Fidelity() {
         <Md text="Liquent follows Apple's Liquid Glass design as iOS 27 draws it. Its tab bar and segmented control weren't drawn by eye: they were measured from screen recordings of iOS 27.2, frame by frame, and fitted to them." />
       </p>
       <figure className="fidelity-figure">
-        <img src="/fidelity/band.svg" alt={T("The bend's curve: how far in the lens draws what's behind it, from its rim to 21% of its height.")} loading="lazy" />
+        <img src="/fidelity/band.svg" width={720} height={300} alt={T("The bend's curve: how far in the lens draws what's behind it, from its rim to 21% of its height.")} loading="lazy" />
         <figcaption>
           <Md text="**The curve of the bend.** Through the lifted lens, iOS draws the bar a tenth thinner. How far it pulls at each depth into the lens was read off the recordings and fitted by least squares: nothing at the rim, the most at 9% of the lens's height, gone by 21%." />
         </figcaption>
       </figure>
       <div className="fidelity-grid">
         <figure className="fidelity-figure">
-          <img src="/fidelity/lift.webp" alt={T("The tab bar's lens lifting, in six frames.")} loading="lazy" />
+          <img src="/fidelity/lift.webp" width={1380} height={392} alt={T("The tab bar's lens lifting, in six frames.")} loading="lazy" />
           <figcaption>
             <Md text="**The lift, frame by frame.** Held, the selection rises into a lens: it grows, magnifies the label under it 1.2 times, and bends the bar behind it, the bend growing as it lifts so it never switches on at a visible strength." />
           </figcaption>
         </figure>
         <figure className="fidelity-figure">
-          <img src="/fidelity/browsers.webp" alt={T("The same lens in Chrome and in Safari.")} loading="lazy" />
+          <img src="/fidelity/browsers.webp" width={1598} height={260} alt={T("The same lens in Chrome and in Safari.")} loading="lazy" />
           <figcaption>
-            <Md text="**In every browser.** Chrome bends what's behind glass with an SVG filter. Safari, and every browser on iPhone, can't, so there the lens draws the bend itself with WebGL. The two are checked against each other on every change." />
+            <Md text="**In every browser.** Chrome bends what's behind glass with an SVG filter. Safari, and every browser on iPhone, can't, so there the lens draws the bend itself with WebGL. The two are compared side by side, in screenshots taken in both browsers." />
           </figcaption>
         </figure>
       </div>
