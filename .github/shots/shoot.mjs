@@ -20,6 +20,7 @@ const targets = [
   // Light page, plain backdrop: the lens over the bar's own glass and the page.
   ["tab-plain", "/docs/components/tab-bar", ".preview-stage .lq-tab-bar", 0, 1.6, ".preview-stage", "plain"],
   ["seg-plain", "/docs/components/segmented-control", ".preview-stage .lq-segmented", 0, 1.7, ".preview-stage", "plain"],
+  ["seg-sand", "/docs/components/segmented-control", ".preview-stage .lq-segmented", 0, 1.7, ".preview-stage", "sand"],
   ["seg-white", "/docs/components/segmented-control", ".preview-stage .lq-segmented", 0, 1.7, ".preview-stage", "white"],
   // The landing page, top and whole.
   ["home", "/", null, 0, 0, null, "page"],
@@ -46,8 +47,12 @@ for (const [name, type, device] of runs) {
       await page.locator(".swatches button").last().click();
       await page.waitForTimeout(600);
     }
+    if (scene === "sand") {
+      await page.locator(".swatches button").nth(3).click();
+      await page.waitForTimeout(1500);
+    }
     if (scene === "white") {
-      await page.addStyleTag({ content: ".preview-stage{background:#fff !important;background-image:none !important}" });
+      await page.addStyleTag({ content: ".preview-stage{background:#fff !important;background-image:none !important} .preview-stage .backdrop{display:none !important}" });
       await page.waitForTimeout(300);
     }
     const bar = page.locator(selector).first();
@@ -68,6 +73,10 @@ for (const [name, type, device] of runs) {
     await page.waitForTimeout(700);
     await preview.screenshot({ path: `${out}/${name}-${target}-end.png` });
     await page.mouse.up();
+    await page.waitForTimeout(120);
+    await preview.screenshot({ path: `${out}/${name}-${target}-let.png` });
+    await page.waitForTimeout(900);
+    await preview.screenshot({ path: `${out}/${name}-${target}-after.png` });
     await page.close();
   }
   // The components' own pages, at rest: each first example.

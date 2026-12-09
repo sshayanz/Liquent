@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.5 (2026-12-08)
+
+### Segmented control
+
+- Held on a plain light page, its lens is opaque white. It's wider and taller than the track, and through 0.5.4's lighter fill the track's round end showed inside it, a grey pill in the lens.
+
 ## 0.5.4 (2026-12-08)
 
 ### Segmented control

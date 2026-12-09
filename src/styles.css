@@ -18,6 +18,7 @@
   --lq-lens-drop: rgb(0 0 0 / 0.11);
   --lq-segment-track: transparent;
   --lq-segment-plain-track: rgb(118 118 128 / 0.12);
+  --lq-segment-plain-lens: #fff;
   --lq-segment-thumb: rgb(0 0 0 / 0.1);
   --lq-segment-label: rgb(0 0 0);
   --lq-segment-lens: rgb(255 255 255 / 0.7);
@@ -1080,12 +1081,15 @@
    doesn't bend the grey track: bent in from past the rim of so short a lens,
    it showed as a grey pill inside a white ring. It's a brighter bubble over
    the track instead, while it's lifted only: settled, it lies over the
-   selected label and would whiten it. Over a picture it bends as before. */
+   selected label and would whiten it. It's opaque: the lens is wider and
+   taller than the track, and through a lighter fill the track's round end
+   showed inside it, a pill in the lens again. Over a picture it bends as
+   before. */
 .lq-segmented[data-plain][data-lifted] .lq-tab-lens.lq-glass,
 .lq-segmented[data-plain][data-lifted][data-bends] .lq-tab-lens.lq-glass {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  background-color: var(--lq-segment-lens);
+  background-color: var(--lq-segment-plain-lens, var(--lq-segment-lens));
 }
 
 .lq-segmented > .lq-tab-bar-glass {
