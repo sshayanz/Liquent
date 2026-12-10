@@ -174,7 +174,7 @@ export default function StatsPage() {
   const downloads = stats?.npm ? everyDay(stats.today, stats.days, new Map(stats.npm.daily.map((each) => [each.day, each.downloads]))) : [];
 
   return (
-    <Page title={T("Statistics")} lead={T("Who's visiting the site, and how often the package is downloaded from npm. Not linked from the site.")}>
+    <Page title={T("Statistics")}>
       <div className="stats-range">
         <SegmentedControl
           aria-label={T("Range")}
@@ -192,7 +192,7 @@ export default function StatsPage() {
           <h2>{T("The site")}</h2>
           <div className="stats-tiles">
             <Tile label={T("Page views")} value={number(stats.site.views)} />
-            <Tile label={T("Visitors")} value={number(stats.site.visitors)} note={T("Each counted once a day")} />
+            <Tile label={T("Visitors")} value={number(stats.site.visitors)} />
             <Tile
               label={T("All views so far")}
               value={number(stats.site.ever)}
@@ -221,7 +221,6 @@ export default function StatsPage() {
                 />
               </div>
               <Daily title={T("Downloads a day")} days={downloads} unit={T("downloads")} />
-              <p className="stats-note">{T("npm counts every install, by people and by build servers alike, and adds a day once it's over.")}</p>
             </>
           ) : (
             <p className="stats-none">{T("npm didn't answer. Try again in a moment.")}</p>
@@ -238,8 +237,6 @@ export default function StatsPage() {
           ) : (
             <p className="stats-none">{T("GitHub didn't answer. Try again in a moment.")}</p>
           )}
-
-          <p className="stats-note">{T("Visits are counted on the site's own worker on Cloudflare. No cookies, and nothing that names a visitor is kept.")}</p>
         </div>
       )}
     </Page>

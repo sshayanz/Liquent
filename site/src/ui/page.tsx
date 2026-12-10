@@ -2,12 +2,12 @@ import type { ReactNode } from "react";
 
 import { Md, useT } from "../i18n";
 
-export function Page({ title, lead, children }: { title: ReactNode; lead: ReactNode; children: ReactNode }) {
+export function Page({ title, lead, children }: { title: ReactNode; lead?: ReactNode; children: ReactNode }) {
   return (
     <article className="page">
       <header>
         <h1>{title}</h1>
-        <p className="lead">{lead}</p>
+        {lead && <p className="lead">{lead}</p>}
       </header>
       {children}
     </article>

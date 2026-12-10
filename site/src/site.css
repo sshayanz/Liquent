@@ -1327,7 +1327,7 @@ code {
 /* The stats page (pages/stats.tsx). */
 .stats-range {
   display: flex;
-  margin-bottom: 8px;
+  margin: 20px 0 8px;
 }
 .stats[data-loading] {
   opacity: 0.55;
