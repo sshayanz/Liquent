@@ -1,5 +1,5 @@
 import { Slider } from "liquent";
-import { Suspense, use, useState, type ComponentType, type ReactNode } from "react";
+import { lazy, Suspense, use, useState, type ComponentType, type ReactNode } from "react";
 
 import { Md, useLang, useT, type Lang } from "../i18n";
 
@@ -1253,5 +1253,9 @@ export const TRYOUT: Route = {
     </Page>
   ),
 };
+
+/** The site's visits and the package's downloads, for its author. Not in the navigation, and fetched only when opened. */
+const StatsPage = lazy(() => import("./stats"));
+export const STATS: Route = { path: "/stats", title: "Statistics", render: () => <StatsPage /> };
 
 export const ROUTES: Route[] = SECTIONS.flatMap((section) => section.routes);

@@ -23,8 +23,9 @@ import {
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { LANG_LIST, LANGS, localize, translate, useLang, useT } from "./i18n";
-import { ROUTES, SECTIONS, TRYOUT } from "./pages/pages";
+import { ROUTES, SECTIONS, STATS, TRYOUT } from "./pages/pages";
 import { Link, navigate, Router, usePath } from "./router";
+import { tally } from "./tally";
 import { Symbol, SYMBOL_OF } from "./ui/symbol";
 import { Wordmark } from "./ui/wordmark";
 
@@ -329,17 +330,19 @@ function Content() {
   const path = usePath();
   const lang = useLang();
   const T = useT();
-  const route = ROUTES.find((each) => each.path === path) ?? (path === TRYOUT.path ? TRYOUT : undefined);
+  const route = ROUTES.find((each) => each.path === path) ?? [TRYOUT, STATS].find((each) => each.path === path);
   useEffect(() => {
     document.title = route && route.path !== "/" ? `${translate(route.title, lang)} — Liquent` : `Liquent — ${translate("Liquid Glass for React", lang)}`;
   }, [path, route, lang]);
+  // Counted once it's shown: a page that isn't one is counted too, as a broken link's sign.
+  useEffect(() => tally(path, lang), [path, lang]);
   return (
     <div className="site-page" key={path}>
       {route ? (
         // A page in another language waits for its examples, a moment the first time.
         <Suspense fallback={null}>
           {route.render()}
-          <Pager path={path} />
+          {route !== STATS && <Pager path={path} />}
         </Suspense>
       ) : (
         <article className="page">

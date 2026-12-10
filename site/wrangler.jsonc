@@ -1,14 +1,23 @@
 {
   // The docs site, on Cloudflare Workers as static assets, at liquent.cc.cd.
+  // Only /api/* goes through the worker first (worker/index.ts): it counts
+  // visits, in the Tally Durable Object, and answers the /stats page.
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "liquent",
   "account_id": "598c689c8bba4e16ea33616504c9790d",
   "compatibility_date": "2026-12-01",
+  "main": "./worker/index.ts",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
     // Every page is the one app: a path with no file of its own gets index.html.
     "not_found_handling": "single-page-application"
   },
+  "durable_objects": { "bindings": [{ "name": "TALLY", "class_name": "Tally" }] },
+  "migrations": [{ "tag": "tally-1", "new_sqlite_classes": ["Tally"] }],
+  // How many requests and errors the worker sees, in Cloudflare's dashboard.
+  "observability": { "enabled": true },
   "routes": [{ "pattern": "liquent.cc.cd", "custom_domain": true }],
   "workers_dev": true
 }

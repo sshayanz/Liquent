@@ -8,3 +8,9 @@
   Cache-Control: public, max-age=86400
 /fidelity/*
   Cache-Control: public, max-age=86400
+
+# The stats page is for the site's author: kept out of search engines.
+/stats
+  X-Robots-Tag: noindex
+/*/stats
+  X-Robots-Tag: noindex
